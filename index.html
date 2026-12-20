@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STYLE HUB</title>
+<meta name="claude:search" content="STYLE HUB is a dark luxury streetwear storefront with a rotating campaign hero, six category cards, a new arrivals grid, a cart drawer and a built-in admin panel for editing campaigns, products and photos. It looks like a premium fashion label site in black, ivory and champagne gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bk:#080808;--ch:#141414;--gr:#1d1d1d;--iv:#F2EDE3;--mu:#A5A19A;--au:#C6A15B;--sg:#E0C18A;--ln:#2a2a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--bk)}
+body{margin:0;background:var(--bk);color:var(--iv);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sg);outline-offset:2px}
+.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bk);border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px}
+.logo{font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+nav{display:flex;gap:26px}
+nav button{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+nav button:hover,nav button.on{color:var(--sg);border-color:var(--au)}
+.ic{display:flex;gap:6px;align-items:center}
+.ic button{width:38px;height:38px;display:grid;place-items:center;position:relative}
+.ic svg,.bn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
+.cnt{position:absolute;top:2px;right:0;background:var(--au);color:var(--bk);font-size:10px;font-weight:500;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center}
+.burger{display:none}
+.hero{position:relative;height:min(520px,40vw);min-height:380px;overflow:hidden;background:var(--ch)}
+.slide{position:absolute;inset:0;background-size:cover;background-position:center right;opacity:0;transition:opacity .9s;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,8,.92) 0,rgba(8,8,8,.55) 45%,rgba(8,8,8,.1) 100%)}
+.txt{position:absolute;left:5vw;top:50%;transform:translateY(-55%);max-width:480px}
+.tag{color:var(--au);letter-spacing:.14em;font-size:13px;margin:0 0 14px;text-transform:uppercase}
+.txt h1{font-size:clamp(40px,5vw,66px);line-height:1;margin:0 0 16px;letter-spacing:.01em}
+.txt p{margin:0 0 26px;font-size:16px}
+.txt .tag{font-size:13px;margin:0 0 14px}
+.cta{background:var(--au);color:var(--bk);padding:13px 26px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;transition:background .2s}
+.cta:hover{background:var(--sg)}
+.ctl{position:absolute;left:5vw;bottom:22px;display:flex;gap:14px;align-items:center}
+.ctl button{width:28px;height:28px;display:grid;place-items:center}
+.dot{width:9px!important;height:9px!important;border-radius:50%;border:1px solid var(--mu)!important;padding:0}
+.dot.on{background:var(--au);border-color:var(--au)!important}
+section.pad{padding:44px 5vw}
+.sh{text-align:center;margin-bottom:26px}
+.sh h2{font-size:clamp(26px,3vw,36px);margin:0;letter-spacing:.02em;text-transform:uppercase;display:flex;align-items:center;gap:24px;justify-content:center}
+.sh h2:before,.sh h2:after{content:"";flex:1;max-width:240px;height:1px;background:var(--ln)}
+.sh p{color:var(--mu);margin:6px 0 0;font-size:13px}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.cat{position:relative;aspect-ratio:3/4;background-size:cover;background-position:center;border:1px solid var(--ln);overflow:hidden;text-align:left;display:block;width:100%}
+.cat:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,8,8,.85),rgba(8,8,8,.15) 60%);transition:opacity .3s}
+.cat:hover:after{opacity:.7}
+.cat span{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.shophead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.shophead h2{font-size:clamp(26px,3vw,34px);margin:0;text-transform:uppercase}
+.shophead p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.link{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--iv);border-bottom:1px solid var(--au);padding-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--ch);border:1px solid var(--ln)}
+.pi{position:relative;aspect-ratio:4/5;background-size:cover;background-position:center;background-color:var(--gr);overflow:hidden}
+.lab{position:absolute;top:10px;left:10px;background:var(--bk);border:1px solid var(--au);color:var(--sg);font-size:10px;letter-spacing:.08em;padding:2px 8px}
+.heart{position:absolute;top:6px;right:6px;width:34px;height:34px;display:grid;place-items:center}
+.heart svg{width:18px;height:18px;stroke:var(--iv);fill:none;stroke-width:1.5}
+.heart.on svg{fill:var(--au);stroke:var(--au)}
+.pb{padding:12px}
+.pb h3{margin:0;font-size:14px;font-weight:500}
+.pr{color:var(--sg);margin:2px 0 8px}
+.meta{color:var(--mu);font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw{width:11px;height:11px;border-radius:50%;border:1px solid var(--mu);display:inline-block}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;padding:9px 4px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--ln);transition:border-color .2s,background .2s}
+.btns button:hover{border-color:var(--au)}
+.btns .pri{background:var(--au);color:var(--bk);border-color:var(--au)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:48px 0}
+footer{border-top:1px solid var(--ln);background:var(--ch);padding:52px 5vw 32px;color:var(--mu);font-size:13px}
+.ft{display:grid;grid-template-columns:1fr 2fr;gap:44px}
+.fbrand .logo{color:var(--iv);font-size:26px}
+.fbrand p{margin:10px 0 0;max-width:260px;line-height:1.6}
+footer .f{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;align-content:start}
+footer .f button,.fb button{color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-size:11px;text-align:left;padding:4px 0;transition:color .2s}
+footer .f button:hover,.fb button:hover{color:var(--sg)}
+.fb{margin-top:40px;padding-top:20px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px}
+@media(max-width:767px){footer{padding:40px 24px 96px}.ft{grid-template-columns:1fr;gap:32px}footer .f{grid-template-columns:repeat(2,1fr);gap:12px 24px}.fb{margin-top:32px;flex-direction:column;align-items:flex-start;gap:14px}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none}
+.ov.on{display:block}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--ch);border-left:1px solid var(--ln);padding:20px;overflow:auto;z-index:41;transform:translateX(100%);transition:transform .3s;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+.dr.on{transform:none}
+.dr h3{margin:0 0 16px;font-size:26px;display:flex;justify-content:space-between}
+.row{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.row .th{width:64px;aspect-ratio:4/5;background:var(--gr) center/cover;flex:none}
+.row div.i{flex:1;font-size:13px}
+.q{display:inline-flex;align-items:center;border:1px solid var(--ln);margin-top:6px}
+.q button{width:28px;height:28px}
+.q span{min-width:24px;text-align:center}
+.tot{border-top:1px solid var(--ln);padding-top:12px;margin-top:8px}
+.tot div{display:flex;justify-content:space-between;margin:4px 0}
+.tot .cta{width:100%;margin-top:12px}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,94vw);max-height:90vh;overflow:auto;background:var(--ch);border:1px solid var(--ln);z-index:41;display:none;grid-template-columns:1fr 1fr}
+.modal.on{display:grid}
+.modal .pi{aspect-ratio:auto;min-height:340px}
+.modal .pb{padding:24px}
+.opt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.opt button{border:1px solid var(--ln);padding:6px 12px;font-size:12px}
+.opt button.on{border-color:var(--au);color:var(--sg)}
+.srch{position:fixed;top:0;left:0;right:0;background:var(--ch);z-index:41;padding:14px 5vw;display:none;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.srch.on{display:block}
+input,select,textarea{background:var(--bk);color:var(--iv);border:1px solid var(--ln);padding:10px;font:inherit;width:100%}
+input[type=checkbox]{width:auto}
+.bn{display:none}
+.mm{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--iv);color:var(--bk);padding:10px 18px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.adm label{display:block;font-size:11px;color:var(--mu);margin:8px 0 3px;text-transform:uppercase;letter-spacing:.05em}
+.adm .box{border:1px solid var(--ln);padding:12px;margin:12px 0}
+.adm .tabs{display:flex;gap:8px;margin-bottom:8px}
+.adm .tabs button{border:1px solid var(--ln);padding:6px 12px;font-size:12px}
+.adm .tabs button.on{border-color:var(--au);color:var(--sg)}
+.adm small{color:var(--mu)}
+@media(max-width:1023px){nav{display:none}.burger{display:grid}.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:767px){
+header{padding:0 16px;height:52px}.logo{font-size:19px}
+.hero{height:560px}.slide{background-position:70% top}
+.shade{background:linear-gradient(0deg,rgba(8,8,8,.95) 0,rgba(8,8,8,.7) 45%,rgba(8,8,8,0) 75%)}
+.txt{left:16px;right:16px;top:auto;bottom:70px;transform:none}
+.ctl{left:16px;right:16px;bottom:16px;justify-content:space-between}
+.cats{grid-template-columns:repeat(3,1fr);gap:8px}
+.cat span{font-size:10px;left:8px;right:6px;bottom:8px}
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.btns{flex-direction:column;gap:6px}
+.sh h2:before,.sh h2:after{max-width:40px}
+.modal{grid-template-columns:1fr}.modal .pi{min-height:240px}
+.bn{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bk);border-top:1px solid var(--ln);z-index:30;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bn button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:10px;color:var(--mu);position:relative}
+.bn button.on{color:var(--au)}
+.mm.on{display:flex}
+}
+.mm{position:fixed;inset:0;background:var(--bk);z-index:45;flex-direction:column;padding:70px 24px;gap:6px}
+.mm button{text-align:left;font-size:30px;padding:6px 0}
+.mm .x{position:absolute;top:14px;right:16px;font-size:26px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo serif">Style Hub</div>
+ <nav id="nav"></nav>
+ <div class="ic">
+  <button data-a="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  <button data-a="account" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+  <button data-a="cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span class="cnt" id="cc">0</span></button>
+  <button class="burger" data-a="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ </div>
+</header>
+
+<div class="hero" id="hero"></div>
+
+<section class="pad">
+ <div class="sh"><h2 class="serif">Explore the collection</h2><p>Discover pieces that define your style.</p></div>
+ <div class="cats" id="cats"></div>
+</section>
+
+<section class="pad" id="shop" style="padding-top:8px">
+ <div class="shophead"><div><h2 class="serif" id="st">New arrivals</h2><p id="ss">The latest additions to the STYLE HUB collection.</p></div><button class="link" data-go="all">View all →</button></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<footer>
+ <div class="ft">
+  <div class="fbrand"><div class="logo serif">Style Hub</div><p>Fashion, footwear and lifestyle.</p></div>
+  <div class="f" id="fl"></div>
+ </div>
+ <div class="fb"><span>Designed and created by Max</span><button data-a="admin">Admin</button></div>
+</footer>
+
+<div class="bn">
+ <button data-go="all" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</button>
+ <button data-go="shopall"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Shop</button>
+ <button data-go="wish"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 6-8 11-8 11z"/></svg>Wishlist</button>
+ <button data-a="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button>
+ <button data-a="cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Cart<span class="cnt" id="cc2" style="right:22%">0</span></button>
+</div>
+
+<div class="mm" id="mm"></div>
+<div class="ov" id="ov" data-a="close"></div>
+<aside class="dr" id="dr" aria-label="Shopping bag"></aside>
+<div class="modal" id="qv" role="dialog" aria-label="Quick view"></div>
+<div class="srch" id="sr"><input id="si" type="search" placeholder="Search products or categories" aria-label="Search"></div>
+<div class="toast" id="to" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+const K='stylehub-v1';
+const CATS=[['men','Men'],['women','Women'],['kids','Kids'],['shoes','Shoes'],['skates','Skates'],['accessories','Accessories']];
+const NAV=[['all','Home'],['new','New Arrivals'],...CATS.map(c=>[c[0],c[1]])];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seed(){
+ const P=(n,c,p,col,sz,nw,img)=>({id:n.toLowerCase().replace(/\W+/g,'-'),n,c,p,col,sz,nw,stock:12,img});
+ return{cur:'KES',del:300,cart:[],wish:[],
+ cimg:{men:'i:2',women:'i:6',kids:'i:10',shoes:'i:17'},
+ camps:[
+  {tag:'New season 2026',title:'NEW WINTER\nCOLLECTION',text:'Discover the latest arrivals.',btn:'Shop now',link:'new',img:'',on:true},
+  {tag:'Step into style',title:'FOOTWEAR\nCOLLECTION',text:'Explore our latest footwear.',btn:'Shop shoes',link:'shoes',img:'i:16',on:true},
+  {tag:'Define your style',title:'URBAN\nSTREETWEAR',text:'Discover the latest clothing and accessories.',btn:'Shop now',link:'men',img:'',on:true}],
+ prods:[
+  P("Grey Logo Joggers","kids",1500,["Grey"],["4Y", "6Y", "8Y", "10Y"],1,'i:0'),
+  P("Red Polo Shirt","men",1800,["Red"],["S", "M", "L", "XL"],0,'i:1'),
+  P("Striped Polo Shirt","men",1600,["Blue"],["S", "M", "L", "XL"],1,'i:2'),
+  P("Graphic Tee","men",1400,["White"],["S", "M", "L", "XL"],0,'i:3'),
+  P("Checked Party Dress","kids",2800,["Pink"],["4Y", "6Y", "8Y", "10Y"],1,'i:4'),
+  P("Strap Slides","shoes",2200,["Tan"],["38", "39", "40", "41", "42", "43", "44"],1,'i:5'),
+  P("Loafers and Ballet Flats","women",3200,["Black", "Beige", "Brown"],["36", "37", "38", "39", "40", "41"],0,'i:6'),
+  P("Floral Heart Dress","kids",1900,["Pink"],["4Y", "6Y", "8Y", "10Y"],1,'i:7'),
+  P("Black Suede Sneakers","shoes",4200,["Black"],["36", "37", "38", "39", "40", "41"],0,'i:8'),
+  P("Kids Trail Boots","kids",3500,["Black"],["28", "30", "32", "34"],0,'i:9'),
+  P("Pearl Crown Boots","kids",3200,["Lavender"],["28", "30", "32", "34"],1,'i:10'),
+  P("Camo High-Tops","kids",3000,["Olive"],["28", "30", "32", "34"],0,'i:11'),
+  P("Lilac Charm Boots","kids",3200,["White"],["28", "30", "32", "34"],1,'i:12'),
+  P("Patent Chain Boots","kids",3400,["Maroon"],["28", "30", "32", "34"],0,'i:13'),
+  P("Retro Runner","shoes",4800,["Black"],["39", "40", "41", "42", "43", "44", "45"],1,'i:14'),
+  P("Light Grey Trainers","shoes",4500,["Grey"],["39", "40", "41", "42", "43", "44", "45"],0,'i:15'),
+  P("Navy Suede Runner","shoes",4800,["Navy"],["39", "40", "41", "42", "43", "44", "45"],0,'i:16'),
+  P("Court Sneaker","shoes",4200,["White"],["38", "39", "40", "41", "42", "43", "44"],1,'i:17'),
+  P("Canvas High Boots","shoes",4000,["Black"],["38", "39", "40", "41", "42", "43", "44"],0,'i:18'),
+  P("Chunky Trainers","shoes",5200,["White"],["36", "37", "38", "39", "40", "41"],1,'i:19')]}}
+const STARTER=seed();
+let S=Object.assign(seed(),{prods:[],camps:[],cimg:{}});
+try{const o=JSON.parse(localStorage.getItem(K));if(o){S.cart=o.cart||[];S.wish=o.wish||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({cart:S.cart,wish:S.wish}))}catch(e){}};
+const money=n=>S.cur+' '+Number(n).toLocaleString();
+const bg=(img,i=0)=>img?`background-image:url(${String(img).startsWith('i:')?IMGS[+img.slice(2)]:img})`:`background-image:linear-gradient(${135+i*25}deg,#232323,#0c0c0c ${55+i*6}%,#1a1a1a)`;
+let F='new',Q='',W=false,cur=0,timer,paused=false;
+const toast=m=>{const t=$('#to');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
+
+function renderNav(){
+ $('#nav').innerHTML=NAV.map(([k,n])=>`<button data-go="${k}" class="${F===k?'on':''}">${n}</button>`).join('');
+ $('#fl').innerHTML=NAV.map(([k,n])=>`<button data-go="${k}">${n}</button>`).join('');
+ $('#mm').innerHTML='<button class="x" data-a="close" aria-label="Close">×</button>'+NAV.map(([k,n])=>`<button class="serif" data-go="${k}">${n}</button>`).join('');
+}
+function renderHero(){
+ const cs=S.camps.filter(c=>c.on);if(cur>=cs.length)cur=0;
+ $('#hero').innerHTML=cs.map((c,i)=>`<div class="slide ${i===cur?'on':''}" style="${bg(c.img,i)}"><div class="shade"></div><div class="txt"><p class="tag">${esc(c.tag)}</p><h1 class="serif">${esc(c.title).replace(/\n/g,'<br>')}</h1><p>${esc(c.text)}</p><button class="cta" data-go="${esc(c.link)}">${esc(c.btn)} →</button></div></div>`).join('')
+ +(cs.length?`<div class="ctl"><button data-a="prev" aria-label="Previous">←</button>${cs.map((c,i)=>`<button class="dot ${i===cur?'on':''}" data-dot="${i}" aria-label="Campaign ${i+1}"></button>`).join('')}<button data-a="next" aria-label="Next">→</button></div>`:'');
+}
+function step(d){const n=S.camps.filter(c=>c.on).length;if(!n)return;cur=(cur+d+n)%n;document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===cur));document.querySelectorAll('.dot').forEach((s,i)=>s.classList.toggle('on',i===cur))}
+function auto(){clearInterval(timer);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;timer=setInterval(()=>{if(!paused&&!document.hidden)step(1)},6000)}
+function renderCats(){
+ $('#cats').innerHTML=CATS.map(([k,n],i)=>`<button class="cat" data-go="${k}" style="${bg(S.cimg[k],i)}" aria-label="${n}"><span>${n}<b>→</b></span></button>`).join('');
+}
+function list(){
+ let l=S.prods.slice();
+ if(W)l=l.filter(p=>S.wish.includes(p.id));
+ else if(F==='new')l=l.filter(p=>p.nw);
+ else if(F!=='all')l=l.filter(p=>p.c===F);
+ if(Q){const q=Q.toLowerCase();l=S.prods.filter(p=>(p.n+' '+p.c).toLowerCase().includes(q))}
+ return l}
+function renderGrid(){
+ const nm=Object.fromEntries(NAV);
+ $('#st').textContent=Q?'Results for “'+Q+'”':W?'Wishlist':(F==='new'?'New arrivals':F==='all'?'All products':nm[F]);
+ $('#ss').textContent=F==='new'&&!Q&&!W?'The latest additions to the STYLE HUB collection.':'';
+ const l=list();
+ $('#grid').innerHTML=l.length?l.map((p,i)=>`<article class="card"><div class="pi" style="${bg(p.img,i)}">${p.nw?'<span class="lab">NEW</span>':''}<button class="heart ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 6-8 11-8 11z"/></svg></button></div><div class="pb"><h3>${esc(p.n)}</h3><div class="pr">${money(p.p)}</div><div class="meta">${p.col.map(c=>`<span class="sw" title="${esc(c)}" style="background:${esc(c.toLowerCase())}"></span>`).join('')}<span>${esc(p.sz.join(' · '))}</span></div><div class="btns"><button data-q="${p.id}">Quick view</button><button class="pri" data-add="${p.id}" ${p.stock<1?'disabled':''}>${p.stock<1?'Sold out':'Add to bag'}</button></div></div></article>`).join(''):`<div class="empty">${window.ready===false?'Loading the collection…':'Nothing here yet. Please check back soon.'}</div>`;
+}
+function go(k){
+ Q='';W=false;close();
+ if(k==='shopall')k='all';
+ if(k==='wish'){W=true}else F=k;
+ renderNav();renderGrid();
+ if(k==='all'&&!W&&event&&event.target.closest('nav,.bn,.mm')&&event.target.textContent.trim()==='Home'){scrollTo({top:0});return}
+ $('#shop').scrollIntoView();
+}
+function close(){['ov','dr','qv','mm','sr'].forEach(i=>$('#'+i).classList.remove('on'))}
+function open(i){$('#ov').classList.add('on');$('#'+i).classList.add('on')}
+function cartCount(){return S.cart.reduce((a,b)=>a+b.q,0)}
+function renderCart(){
+ const n=cartCount();$('#cc').textContent=n;$('#cc2').textContent=n;
+ const sub=S.cart.reduce((a,b)=>a+b.q*b.p,0),del=sub?S.del:0;
+ $('#dr').innerHTML=`<h3 class="serif">Your bag <button data-a="close" aria-label="Close">×</button></h3>`+(S.cart.length?S.cart.map((c,i)=>`<div class="row"><div class="th" style="${bg(c.img)}"></div><div class="i"><div>${esc(c.n)}</div><div class="meta">${esc(c.col)} · ${esc(c.sz)} · ${money(c.p)}</div><div class="q"><button data-qty="${i}:-1" aria-label="Less">−</button><span>${c.q}</span><button data-qty="${i}:1" aria-label="More">+</button></div> <button class="link" data-rm="${i}" style="margin-left:8px">Remove</button></div></div>`).join('')+`<div class="tot"><div><span>Subtotal</span><span>${money(sub)}</span></div><div><span>Delivery</span><span>${money(del)}</span></div><div><b>Total</b><b>${money(sub+del)}</b></div><button class="cta" data-a="checkout">Proceed to checkout</button><button class="link" data-a="close" style="margin-top:12px">Continue shopping</button></div>`:`<p style="color:var(--mu)">Your bag is empty. Add something from the collection.</p><button class="link" data-a="close">Continue shopping</button>`);
+ save();
+}
+function add(id,col,sz){
+ const p=S.prods.find(x=>x.id===id);if(!p||p.stock<1)return;
+ col=col||p.col[0];sz=sz||p.sz[0];
+ const e=S.cart.find(c=>c.id===id&&c.col===col&&c.sz===sz);
+ const have=e?e.q:0;if(have+1>p.stock){toast('Only '+p.stock+' in stock');return}
+ e?e.q++:S.cart.push({id,n:p.n,p:p.p,img:p.img,col,sz,q:1});
+ renderCart();toast(p.n+' added to bag');
+}
+let qs={};
+function quick(id){
+ const p=S.prods.find(x=>x.id===id);qs={id,col:p.col[0],sz:p.sz[0]};
+ $('#qv').innerHTML=`<div class="pi" style="${bg(p.img)}"></div><div class="pb"><button data-a="close" style="float:right;font-size:22px" aria-label="Close">×</button><h3 class="serif" style="font-size:30px;margin:0">${esc(p.n)}</h3><div class="pr">${money(p.p)}</div><div class="meta">${p.stock>0?p.stock+' in stock':'Out of stock'}</div><label class="meta" style="margin-top:14px">Colour</label><div class="opt">${p.col.map((c,i)=>`<button class="${i?'':'on'}" data-oc="${esc(c)}">${esc(c)}</button>`).join('')}</div><label class="meta">Size</label><div class="opt">${p.sz.map((c,i)=>`<button class="${i?'':'on'}" data-os="${esc(c)}">${esc(c)}</button>`).join('')}</div><button class="cta" style="width:100%" data-qadd ${p.stock<1?'disabled':''}>Add to bag</button></div>`;
+ open('qv');
+}
+
+function refresh(){renderHero();renderCats();renderGrid();renderCart()}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-a]');if(!t)return;const d=t.dataset;
+ if(d.go!==undefined)return go(d.go);
+ if(d.dot!==undefined){cur=+d.dot;step(0);return}
+ if(d.w){const i=S.wish.indexOf(d.w);i<0?S.wish.push(d.w):S.wish.splice(i,1);save();return renderGrid()}
+ if(d.add)return add(d.add);
+ if(d.q)return quick(d.q);
+ if(d.oc||d.os){const o=d.oc?'col':'sz';qs[o]=d.oc||d.os;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));return}
+ if(d.qadd!==undefined){add(qs.id,qs.col,qs.sz);return close()}
+ if(d.qty){const[i,n]=d.qty.split(':');const c=S.cart[i],p=S.prods.find(x=>x.id===c.id);c.q+=+n;if(c.q<1)S.cart.splice(i,1);else if(p&&c.q>p.stock){c.q=p.stock;toast('Only '+p.stock+' in stock')}return renderCart()}
+ if(d.rm!==undefined){S.cart.splice(d.rm,1);return renderCart()}
+ if(d.tab){tab=d.tab;return renderAdmin()}
+ if(d.mv){const[i,n]=d.mv.split(':').map(Number),j=i+n;if(j>=0&&j<S.camps.length){[S.camps[i],S.camps[j]]=[S.camps[j],S.camps[i]];save();refresh();renderAdmin()}return}
+ if(d.dc!==undefined){if(confirm('Delete this campaign?')){S.camps.splice(d.dc,1);save();refresh();renderAdmin()}return}
+ if(d.dp!==undefined){if(confirm('Delete this product?')){S.prods.splice(d.dp,1);save();refresh();renderAdmin()}return}
+ if(d.ac!==undefined){S.camps.push({tag:'New campaign',title:'HEADLINE',text:'Describe it here.',btn:'Shop now',link:'all',img:'',on:true});save();refresh();return renderAdmin()}
+ if(d.ap!==undefined){
+  const n=$('#pn').value.trim(),p=+$('#pp').value;if(!n||!(p>0))return toast('Enter a name and a price');
+  const f=$('#pim').files[0];
+  const fin=img=>{S.prods.unshift({id:n.toLowerCase().replace(/\W+/g,'-')+'-'+Date.now().toString(36),n,c:$('#pc').value,p,col:$('#pcl').value.split(',').map(x=>x.trim()).filter(Boolean),sz:$('#psz').value.split(',').map(x=>x.trim()).filter(Boolean),nw:$('#pnw').checked,stock:+$('#pst').value||0,img:img||''});save();refresh();renderAdmin();toast('Product added')};
+  return f?ro(f,fin):fin('');
+ }
+ const a=d.a;
+ if(a==='cart'){renderCart();open('dr')}
+ else if(a==='menu')open('mm');
+ else if(a==='search'){open('sr');$('#si').focus()}
+ else if(a==='close')close();
+ else if(a==='prev')step(-1);else if(a==='next')step(1);
+ else if(a==='admin')renderAdmin();
+ else if(a==='account')toast('Customer accounts arrive when Supabase is connected.');
+ else if(a==='checkout')toast('Checkout opens once a payment provider is connected.');
+});
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;
+ if(t.id==='si'){Q=t.value.trim();W=false;renderGrid();return}
+ const v=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;
+ if(d.c){const[i,f]=d.c.split('.');S.camps[i][f]=v;save();renderHero()}
+ if(d.p){const[i,f]=d.p.split('.');S.prods[i][f]=v;save();renderGrid()}
+ if(d.s){S[d.s]=v;save();renderGrid();renderCart()}
+});
+document.addEventListener('change',e=>{
+ const d=e.target.dataset,f=e.target.files&&e.target.files[0];if(!f)return;
+ if(d.cf!==undefined)ro(f,u=>{S.camps[d.cf].img=u;save();renderHero();toast('Campaign photo updated')});
+ if(d.pf!==undefined)ro(f,u=>{S.prods[d.pf].img=u;save();renderGrid();toast('Product photo updated')});
+ if(d.kf)ro(f,u=>{S.cimg[d.kf]=u;save();renderCats();toast('Category photo updated')});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#hero').addEventListener('mouseenter',()=>paused=true);
+$('#hero').addEventListener('mouseleave',()=>paused=false);
+renderNav();refresh();auto();
+</script>
+<script>
+(function(){
+const sb=supabase.createClient('https://yvjnpzbrkduqdafifxjg.supabase.co','sb_publishable_83F_j9pOu6044GhWqQyI9A_E_l9GBpN');
+window.ready=false;
+let AU=null,ADM=false,atab='prods';
+const V=(b,k)=>{const e=b.querySelector('[data-k="'+k+'"]');return e?(e.type==='checkbox'?e.checked:e.value):''};
+const list=x=>String(x).split(',').map(y=>y.trim()).filter(Boolean);
+const shrink=(f,m)=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(res,'image/jpeg',.72)};im.src=r.result};r.readAsDataURL(f)});
+const asBlob=async u=>(await fetch(u)).blob();
+async function up(b,folder){const path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';const r=await sb.storage.from('shop').upload(path,b,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error)throw r.error;return sb.storage.from('shop').getPublicUrl(path).data.publicUrl}
+async function who(){const {data}=await sb.auth.getSession();AU=data.session?data.session.user:null;ADM=false;if(AU){const r=await sb.from('profiles').select('role').eq('id',AU.id).single();ADM=!r.error&&r.data.role==='admin'}}
+async function load(){
+ const [p,c,k]=await Promise.all([sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('campaigns').select('*').order('sort'),sb.from('categories').select('*')]);
+ if(p.error||c.error||k.error)toast('Could not load the shop. Check your connection.');
+ if(!p.error)S.prods=p.data.map(r=>({id:r.id,n:r.name,c:r.category,p:+r.price,col:r.colours||[],sz:r.sizes||[],nw:r.is_new,stock:r.stock,imgs:r.images||[],img:(r.images||[])[0]||''}));
+ if(!c.error)S.camps=c.data.map(r=>({id:r.id,tag:r.tag||'',title:r.title||'',text:r.description||'',btn:r.button_label||'Shop now',link:r.button_link||'all',img:r.image||'',on:r.active,sort:r.sort||0}));
+ if(!k.error){S.cimg={};k.data.forEach(r=>{if(r.image)S.cimg[r.key]=r.image})}
+ window.ready=true;refresh();
+}
+const head=t=>`<h3 class="serif">${t} <button data-a="close" aria-label="Close">×</button></h3>`;
+const campBox=(c,id)=>`<div class="box" data-cid="${id}"><label>Label</label><input data-k="tag" value="${esc(c.tag)}"><label>Heading (new line = line break)</label><textarea rows="2" data-k="title">${esc(c.title)}</textarea><label>Description</label><input data-k="text" value="${esc(c.text)}"><label>Button text</label><input data-k="btn" value="${esc(c.btn)}"><label>Button goes to</label><select data-k="link">${NAV.map(([k,n])=>`<option value="${k}" ${c.link===k?'selected':''}>${n}</option>`).join('')}</select><label>Order (1 shows first)</label><input data-k="sort" type="number" value="${c.sort||0}"><label>Photo (wide, people on the right)</label><input data-k="file" type="file" accept="image/*"><label><input data-k="on" type="checkbox" ${c.on?'checked':''}> Show on site</label><div class="btns">${id==='new'?'<button class="pri" data-x="csave">Add campaign</button>':'<button data-x="csave">Save</button><button data-x="cdel">Delete</button>'}</div></div>`;
+function renderAdmin(){
+ const d=$('#dr');open('dr');
+ if(!AU){d.innerHTML=`<div class="adm">${head('Admin login')}<label>Email</label><input id="le" type="email" autocomplete="username"><label>Password</label><input id="lp" type="password" autocomplete="current-password"><button class="cta" style="margin-top:14px;width:100%" data-x="login">Log in</button></div>`;return}
+ if(!ADM){d.innerHTML=`<div class="adm">${head('Admin')}<p>This account is not an administrator.</p><button class="cta" data-x="logout">Log out</button></div>`;return}
+ const T=`<div class="tabs">${[['prods','Products'],['camps','Campaigns'],['cats','Categories'],['imp','Import']].map(([k,n])=>`<button data-atab="${k}" class="${atab===k?'on':''}">${n}</button>`).join('')}<button data-x="logout">Log out</button></div>`;
+ let b='';
+ if(atab==='prods')b=`<div class="box"><b>New product</b><label>Name</label><input data-k="n"><label>Category</label><select data-k="c">${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select><label>Price (${esc(S.cur)})</label><input data-k="p" type="number" min="0"><label>Colours (comma separated)</label><input data-k="col" value="Black"><label>Sizes (comma separated)</label><input data-k="sz" value="S,M,L,XL"><label>Stock</label><input data-k="stock" type="number" min="0" value="10"><label>Photos (you can pick several)</label><input data-k="files" type="file" accept="image/*" multiple><label><input data-k="nw" type="checkbox" checked> New arrival</label><button class="cta" style="margin-top:12px" data-x="padd">Add product</button></div>`+S.prods.map(p=>`<div class="box" data-pid="${p.id}"><b>${esc(p.n)}</b> <small>${p.c}</small><label>Price</label><input data-k="p" type="number" value="${p.p}"><label>Stock (0 = sold out)</label><input data-k="stock" type="number" value="${p.stock}"><label>Replace photos</label><input data-k="files" type="file" accept="image/*" multiple><label><input data-k="nw" type="checkbox" ${p.nw?'checked':''}> New arrival</label><div class="btns"><button data-x="psave">Save</button><button data-x="pdel">Delete</button></div></div>`).join('');
+ if(atab==='camps')b=S.camps.map(c=>campBox(c,c.id)).join('')+`<b>Add a campaign</b>`+campBox({tag:'',title:'',text:'',btn:'Shop now',link:'all',sort:S.camps.length+1,on:true},'new');
+ if(atab==='cats')b=CATS.map(([k,n])=>`<div class="box" data-key="${k}"><b>${n}</b><label>Category photo</label><input data-k="file" type="file" accept="image/*"><div class="btns"><button data-x="ksave">Upload</button></div></div>`).join('');
+ if(atab==='imp')b=`<div class="box"><p>One-time setup. Adds your 20 starter products (placeholder prices) to the shop.</p><button class="cta" data-x="impP">Import starter products</button></div><div class="box"><p>Adds the 3 starter campaigns and the category photos.</p><button class="cta" data-x="impC">Import campaigns and categories</button></div><small>Needs starter-images.js next to index.html. Delete both buttons' work later by removing items in the other tabs.</small>`;
+ d.innerHTML=`<div class="adm">${head('Admin')}${T}${b}</div>`;
+}
+window.renderAdmin=renderAdmin;
+const loadStarter=()=>window.IMGS?0:new Promise((ok,no)=>{const s=document.createElement('script');s.src='starter-images.js';s.onload=ok;s.onerror=()=>no(new Error('starter-images.js was not found next to index.html'));document.head.appendChild(s)});
+const files=(b,k)=>b.querySelector('[data-k="'+k+'"]').files;
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-x],[data-atab]');if(!t)return;
+ if(t.dataset.atab){atab=t.dataset.atab;return renderAdmin()}
+ const x=t.dataset.x,box=t.closest('.box');t.disabled=true;
+ try{
+  if(x==='login'){const r=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});if(r.error)toast(r.error.message);else{await who();renderAdmin()}}
+  else if(x==='logout'){await sb.auth.signOut();AU=null;ADM=false;renderAdmin()}
+  else if(x==='padd'){
+   const n=V(box,'n').trim(),p=+V(box,'p');if(!n||!(p>0)){toast('Enter a name and a price');return}
+   toast('Uploading…');const imgs=[];for(const f of files(box,'files'))imgs.push(await up(await shrink(f,1000),'products'));
+   const r=await sb.from('products').insert({name:n,category:V(box,'c'),price:p,colours:list(V(box,'col')),sizes:list(V(box,'sz')),stock:+V(box,'stock')||0,images:imgs,is_new:V(box,'nw')});
+   if(r.error)throw r.error;toast('Product added');await load();renderAdmin()}
+  else if(x==='psave'){
+   const patch={price:+V(box,'p'),stock:+V(box,'stock')||0,is_new:V(box,'nw')};
+   if(files(box,'files').length){toast('Uploading…');patch.images=[];for(const f of files(box,'files'))patch.images.push(await up(await shrink(f,1000),'products'))}
+   const r=await sb.from('products').update(patch).eq('id',box.dataset.pid);if(r.error)throw r.error;toast('Saved');await load();renderAdmin()}
+  else if(x==='pdel'){if(!confirm('Delete this product?'))return;const r=await sb.from('products').delete().eq('id',box.dataset.pid);if(r.error)throw r.error;await load();renderAdmin()}
+  else if(x==='csave'){
+   const row={tag:V(box,'tag'),title:V(box,'title'),description:V(box,'text'),button_label:V(box,'btn'),button_link:V(box,'link'),sort:+V(box,'sort')||0,active:V(box,'on')};
+   const f=files(box,'file')[0];if(f){toast('Uploading…');row.image=await up(await shrink(f,1600),'campaigns')}
+   const id=box.dataset.cid,r=id==='new'?await sb.from('campaigns').insert(row):await sb.from('campaigns').update(row).eq('id',id);
+   if(r.error)throw r.error;toast('Saved');await load();renderAdmin()}
+  else if(x==='cdel'){if(!confirm('Delete this campaign?'))return;const r=await sb.from('campaigns').delete().eq('id',box.dataset.cid);if(r.error)throw r.error;await load();renderAdmin()}
+  else if(x==='ksave'){
+   const f=files(box,'file')[0];if(!f){toast('Choose a photo first');return}
+   const k=box.dataset.key,r=await sb.from('categories').upsert({key:k,name:Object.fromEntries(CATS)[k],image:await up(await shrink(f,900),'categories'),visible:true});
+   if(r.error)throw r.error;toast('Saved');await load();renderAdmin()}
+  else if(x==='impP'){
+   await loadStarter();if(S.prods.length&&!confirm('The shop already has products. Import the starter products anyway?'))return;
+   const P=STARTER.prods;for(let i=0;i<P.length;i++){toast('Importing '+(i+1)+' of '+P.length+'…');const p=P[i],url=await up(await asBlob(IMGS[+p.img.slice(2)]),'products');
+    const r=await sb.from('products').insert({name:p.n,category:p.c,price:p.p,colours:p.col,sizes:p.sz,stock:p.stock,images:[url],is_new:!!p.nw});if(r.error)throw r.error}
+   toast('Products imported');await load();renderAdmin()}
+  else if(x==='impC'){
+   await loadStarter();const C=STARTER.camps;
+   for(let i=0;i<C.length;i++){const c=C[i];const r=await sb.from('campaigns').insert({tag:c.tag,title:c.title,description:c.text,button_label:c.btn,button_link:c.link,image:c.img?await up(await asBlob(IMGS[+c.img.slice(2)]),'campaigns'):null,active:true,sort:i+1});if(r.error)throw r.error}
+   for(const [k,n] of CATS){const im=STARTER.cimg[k];const r=await sb.from('categories').upsert({key:k,name:n,image:im?await up(await asBlob(IMGS[+im.slice(2)]),'categories'):null,visible:true});if(r.error)throw r.error}
+   toast('Imported');await load();renderAdmin()}
+ }catch(err){toast('Error: '+(err.message||err))}
+ finally{t.disabled=false}
+});
+who();load();
+})();
+</script>
+</body>
+</html>
