@@ -161,6 +161,9 @@ footer h4{margin:0 0 16px;font-size:11px;font-weight:500;letter-spacing:.18em;te
 .wa{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border:1px solid var(--au);color:var(--sg);text-decoration:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:40px}
 .wa:hover{background:var(--au);color:var(--bk)}
 @media(min-width:768px){.ft{grid-template-columns:1.2fr 1.5fr 1fr}footer .f{grid-template-columns:repeat(2,1fr)}}
+.sech{grid-column:1/-1;margin:26px 0 2px;font-size:28px;font-weight:400;display:flex;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--ln);letter-spacing:.02em}
+.sech:first-child{margin-top:0}
+.sech span{font:12px Inter,sans-serif;color:var(--mu);letter-spacing:.06em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -285,7 +288,10 @@ function renderGrid(){
  $('#st').textContent=Q?'Results for “'+Q+'”':W?'Wishlist':(F==='new'?'New arrivals':F==='all'?'All products':nm[F]);
  $('#ss').textContent=F==='new'&&!Q&&!W?'The latest additions to the STYLE HUB collection.':'';
  const l=list();
- $('#grid').innerHTML=l.length?l.map((p,i)=>`<article class="card"><div class="pi" style="${bg(p.img,i)}">${p.nw?'<span class="lab">NEW</span>':''}<button class="heart ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 6-8 11-8 11z"/></svg></button></div><div class="pb"><h3>${esc(p.n)}</h3><div class="pr">${money(p.p)}</div><div class="meta">${p.col.map(c=>`<span class="sw" title="${esc(c)}" style="background:${esc(c.toLowerCase())}"></span>`).join('')}<span>${esc(p.sz.join(' · '))}</span></div><div class="btns"><button data-q="${p.id}">Quick view</button><button class="pri" data-add="${p.id}" ${p.stock<1?'disabled':''}>${p.stock<1?'Sold out':'Add to bag'}</button></div></div></article>`).join(''):`<div class="empty">${window.ready===false?'Loading the collection…':'Nothing here yet. Please check back soon.'}</div>`;
+ const card=(p,i)=>`<article class="card"><div class="pi" style="${bg(p.img,i)}">${p.nw?'<span class="lab">NEW</span>':''}<button class="heart ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 6-8 11-8 11z"/></svg></button></div><div class="pb"><h3>${esc(p.n)}</h3><div class="pr">${money(p.p)}</div><div class="meta">${p.col.map(c=>`<span class="sw" title="${esc(c)}" style="background:${esc(c.toLowerCase())}"></span>`).join('')}<span>${esc(p.sz.join(' · '))}</span></div><div class="btns"><button data-q="${p.id}">Quick view</button><button class="pri" data-add="${p.id}" ${p.stock<1?'disabled':''}>${p.stock<1?'Sold out':'Add to bag'}</button></div></div></article>`;
+ const inCat=(F==='men'||F==='women'||F==='kids')&&!Q&&!W,inType=(F==='shoes'||F==='skates'||F==='accessories')&&!Q&&!W;
+ const grp=inCat?[['clothing','Clothes'],['shoes','Shoes'],['skates','Skates'],['accessories','Accessories']].map(([k,n])=>[n,l.filter(x=>x.kind===k)]):inType?[['men',"Men's"],['women',"Women's"],['kids',"Kids'"],['unisex','Unisex']].map(([k,n])=>[n,l.filter(x=>x.c===k)]):null;
+ $('#grid').innerHTML=!l.length?`<div class="empty">${window.ready===false?'Loading the collection…':'Nothing here yet. Please check back soon.'}</div>`:grp?grp.filter(g=>g[1].length).map(([n,a])=>`<h3 class="sech serif">${n}<span>${a.length} ${a.length>1?'items':'item'}</span></h3>`+a.map(card).join('')).join(''):l.map(card).join('');
 }
 function go(k){
  Q='';W=false;close();
