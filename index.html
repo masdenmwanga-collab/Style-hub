@@ -136,7 +136,32 @@ header{padding:0 16px;height:52px}.logo{font-size:19px}
 .mm{position:fixed;inset:0;background:var(--bk);z-index:45;flex-direction:column;padding:70px 24px;gap:6px}
 .mm button{text-align:left;font-size:30px;padding:6px 0}
 .mm .x{position:absolute;top:14px;right:16px;font-size:26px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+*{-webkit-tap-highlight-color:transparent}
+button,a{outline:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sg);outline-offset:2px}
+header{background:rgba(8,8,8,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cta,.btns button,.link,.opt button,.q button,.wa{transition:transform .4s cubic-bezier(.22,.61,.36,1),box-shadow .4s ease,background .3s,border-color .3s,color .3s}
+.cta:hover,.btns button:hover:not(:disabled),.wa:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(198,161,91,.22)}
+.cta:active,.btns button:active{transform:translateY(-1px)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.txt .cta{animation:bob 5s ease-in-out infinite}
+.txt .cta:hover{animation:none;transform:translateY(-4px)}
+.card,.cat{transition:transform .45s cubic-bezier(.22,.61,.36,1),box-shadow .45s,border-color .45s}
+.card:hover,.cat:hover{transform:translateY(-5px);box-shadow:0 18px 34px rgba(0,0,0,.55);border-color:#3b3b3b}
+.cat:hover{border-color:var(--au)}
+.slide{transform:scale(1.08) translateX(3%);transition:opacity 1.3s ease,transform 2.6s cubic-bezier(.22,.61,.36,1)}
+.slide.on{transform:none}
+.slide .txt>*{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.22,.61,.36,1)}
+.slide.on .txt>*{opacity:1;transform:none}
+.slide.on .txt>:nth-child(1){transition-delay:.45s}.slide.on .txt>:nth-child(2){transition-delay:.6s}.slide.on .txt>:nth-child(3){transition-delay:.75s}.slide.on .txt>:nth-child(4){transition-delay:.9s}
+footer h4{margin:0 0 16px;font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--au)}
+.fc{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.fc h4{margin-bottom:2px}
+.tel{font-size:26px;color:var(--iv);text-decoration:none;letter-spacing:.02em}
+.wa{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border:1px solid var(--au);color:var(--sg);text-decoration:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:40px}
+.wa:hover{background:var(--au);color:var(--bk)}
+@media(min-width:768px){.ft{grid-template-columns:1.2fr 1.5fr 1fr}footer .f{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -166,9 +191,10 @@ header{padding:0 16px;height:52px}.logo{font-size:19px}
 <footer>
  <div class="ft">
   <div class="fbrand"><div class="logo serif">Style Hub</div><p>Fashion, footwear and lifestyle.</p></div>
-  <div class="f" id="fl"></div>
+  <div><h4>Explore</h4><div class="f" id="fl"></div></div>
+  <div class="fc"><h4>Contact</h4><a class="tel serif" href="tel:+254722499951">+254 722 499951</a><a class="wa" href="https://wa.me/254722499951" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 01-3.300-2.900c-.2-.4.200-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.2.300-.9.900-.9 2.200s.9 2.500 1 2.700c.1.200 1.800 2.800 4.400 3.900 1.600.7 2.200.7 3 .6.500-.1 1.500-.6 1.700-1.200.2-.6.200-1.100.2-1.200-.100-.1-.3-.2-.5-.3z"/></svg>Chat on WhatsApp</a></div>
  </div>
- <div class="fb"><span>Designed and created by Max</span><a href="admin.html" style="color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-size:11px;text-decoration:none">Admin</a></div>
+ <div class="fb"><span>© 2026 Style Hub</span><span>Designed and created by Max</span></div>
 </footer>
 
 <div class="bn">
@@ -250,8 +276,9 @@ function list(){
  let l=S.prods.slice();
  if(W)l=l.filter(p=>S.wish.includes(p.id));
  else if(F==='new')l=l.filter(p=>p.nw);
- else if(F!=='all')l=l.filter(p=>p.c===F);
- if(Q){const q=Q.toLowerCase();l=S.prods.filter(p=>(p.n+' '+p.c).toLowerCase().includes(q))}
+ else if(F==='men'||F==='women'||F==='kids')l=l.filter(p=>p.c===F||(p.c==='unisex'&&F!=='kids'));
+ else if(F==='shoes'||F==='skates'||F==='accessories')l=l.filter(p=>p.kind===F);
+ if(Q){const q=Q.toLowerCase();l=S.prods.filter(p=>(p.n+' '+p.c+' '+p.kind).toLowerCase().includes(q))}
  return l}
 function renderGrid(){
  const nm=Object.fromEntries(NAV);
@@ -359,69 +386,12 @@ async function who(){const {data}=await sb.auth.getSession();AU=data.session?dat
 async function load(){
  const [p,c,k]=await Promise.all([sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('campaigns').select('*').order('sort'),sb.from('categories').select('*')]);
  if(p.error||c.error||k.error)toast('Could not load the shop. Check your connection.');
- if(!p.error)S.prods=p.data.map(r=>({id:r.id,n:r.name,c:r.category,p:+r.price,col:r.colours||[],sz:r.sizes||[],nw:r.is_new,stock:r.stock,imgs:r.images||[],img:(r.images||[])[0]||''}));
+ if(!p.error)S.prods=p.data.map(r=>({id:r.id,n:r.name,c:r.category,kind:r.kind||'clothing',p:+r.price,col:r.colours||[],sz:r.sizes||[],nw:r.is_new,stock:r.stock,imgs:r.images||[],img:(r.images||[])[0]||''}));
  if(!c.error)S.camps=c.data.map(r=>({id:r.id,tag:r.tag||'',title:r.title||'',text:r.description||'',btn:r.button_label||'Shop now',link:r.button_link||'all',img:r.image||'',on:r.active,sort:r.sort||0}));
  if(!k.error){S.cimg={};k.data.forEach(r=>{if(r.image)S.cimg[r.key]=r.image})}
  window.ready=true;refresh();
 }
-const head=t=>`<h3 class="serif">${t} <button data-a="close" aria-label="Close">×</button></h3>`;
-const campBox=(c,id)=>`<div class="box" data-cid="${id}"><label>Label</label><input data-k="tag" value="${esc(c.tag)}"><label>Heading (new line = line break)</label><textarea rows="2" data-k="title">${esc(c.title)}</textarea><label>Description</label><input data-k="text" value="${esc(c.text)}"><label>Button text</label><input data-k="btn" value="${esc(c.btn)}"><label>Button goes to</label><select data-k="link">${NAV.map(([k,n])=>`<option value="${k}" ${c.link===k?'selected':''}>${n}</option>`).join('')}</select><label>Order (1 shows first)</label><input data-k="sort" type="number" value="${c.sort||0}"><label>Photo (wide, people on the right)</label><input data-k="file" type="file" accept="image/*"><label><input data-k="on" type="checkbox" ${c.on?'checked':''}> Show on site</label><div class="btns">${id==='new'?'<button class="pri" data-x="csave">Add campaign</button>':'<button data-x="csave">Save</button><button data-x="cdel">Delete</button>'}</div></div>`;
-function renderAdmin(){
- const d=$('#dr');open('dr');
- if(!AU){d.innerHTML=`<div class="adm">${head('Admin login')}<label>Email</label><input id="le" type="email" autocomplete="username"><label>Password</label><input id="lp" type="password" autocomplete="current-password"><button class="cta" style="margin-top:14px;width:100%" data-x="login">Log in</button></div>`;return}
- if(!ADM){d.innerHTML=`<div class="adm">${head('Admin')}<p>This account is not an administrator.</p><button class="cta" data-x="logout">Log out</button></div>`;return}
- const T=`<div class="tabs">${[['prods','Products'],['camps','Campaigns'],['cats','Categories'],['imp','Import']].map(([k,n])=>`<button data-atab="${k}" class="${atab===k?'on':''}">${n}</button>`).join('')}<button data-x="logout">Log out</button></div>`;
- let b='';
- if(atab==='prods')b=`<div class="box"><b>New product</b><label>Name</label><input data-k="n"><label>Category</label><select data-k="c">${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select><label>Price (${esc(S.cur)})</label><input data-k="p" type="number" min="0"><label>Colours (comma separated)</label><input data-k="col" value="Black"><label>Sizes (comma separated)</label><input data-k="sz" value="S,M,L,XL"><label>Stock</label><input data-k="stock" type="number" min="0" value="10"><label>Photos (you can pick several)</label><input data-k="files" type="file" accept="image/*" multiple><label><input data-k="nw" type="checkbox" checked> New arrival</label><button class="cta" style="margin-top:12px" data-x="padd">Add product</button></div>`+S.prods.map(p=>`<div class="box" data-pid="${p.id}"><b>${esc(p.n)}</b> <small>${p.c}</small><label>Price</label><input data-k="p" type="number" value="${p.p}"><label>Stock (0 = sold out)</label><input data-k="stock" type="number" value="${p.stock}"><label>Replace photos</label><input data-k="files" type="file" accept="image/*" multiple><label><input data-k="nw" type="checkbox" ${p.nw?'checked':''}> New arrival</label><div class="btns"><button data-x="psave">Save</button><button data-x="pdel">Delete</button></div></div>`).join('');
- if(atab==='camps')b=S.camps.map(c=>campBox(c,c.id)).join('')+`<b>Add a campaign</b>`+campBox({tag:'',title:'',text:'',btn:'Shop now',link:'all',sort:S.camps.length+1,on:true},'new');
- if(atab==='cats')b=CATS.map(([k,n])=>`<div class="box" data-key="${k}"><b>${n}</b><label>Category photo</label><input data-k="file" type="file" accept="image/*"><div class="btns"><button data-x="ksave">Upload</button></div></div>`).join('');
- if(atab==='imp')b=`<div class="box"><p>One-time setup. Adds your 20 starter products (placeholder prices) to the shop.</p><button class="cta" data-x="impP">Import starter products</button></div><div class="box"><p>Adds the 3 starter campaigns and the category photos.</p><button class="cta" data-x="impC">Import campaigns and categories</button></div><small>Needs starter-images.js next to index.html. Delete both buttons' work later by removing items in the other tabs.</small>`;
- d.innerHTML=`<div class="adm">${head('Admin')}${T}${b}</div>`;
-}
-window.renderAdmin=renderAdmin;
-const loadStarter=()=>window.IMGS?0:new Promise((ok,no)=>{const s=document.createElement('script');s.src='starter-images.js';s.onload=ok;s.onerror=()=>no(new Error('starter-images.js was not found next to index.html'));document.head.appendChild(s)});
-const files=(b,k)=>b.querySelector('[data-k="'+k+'"]').files;
-document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-x],[data-atab]');if(!t)return;
- if(t.dataset.atab){atab=t.dataset.atab;return renderAdmin()}
- const x=t.dataset.x,box=t.closest('.box');t.disabled=true;
- try{
-  if(x==='login'){const r=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});if(r.error)toast(r.error.message);else{await who();renderAdmin()}}
-  else if(x==='logout'){await sb.auth.signOut();AU=null;ADM=false;renderAdmin()}
-  else if(x==='padd'){
-   const n=V(box,'n').trim(),p=+V(box,'p');if(!n||!(p>0)){toast('Enter a name and a price');return}
-   toast('Uploading…');const imgs=[];for(const f of files(box,'files'))imgs.push(await up(await shrink(f,1000),'products'));
-   const r=await sb.from('products').insert({name:n,category:V(box,'c'),price:p,colours:list(V(box,'col')),sizes:list(V(box,'sz')),stock:+V(box,'stock')||0,images:imgs,is_new:V(box,'nw')});
-   if(r.error)throw r.error;toast('Product added');await load();renderAdmin()}
-  else if(x==='psave'){
-   const patch={price:+V(box,'p'),stock:+V(box,'stock')||0,is_new:V(box,'nw')};
-   if(files(box,'files').length){toast('Uploading…');patch.images=[];for(const f of files(box,'files'))patch.images.push(await up(await shrink(f,1000),'products'))}
-   const r=await sb.from('products').update(patch).eq('id',box.dataset.pid);if(r.error)throw r.error;toast('Saved');await load();renderAdmin()}
-  else if(x==='pdel'){if(!confirm('Delete this product?'))return;const r=await sb.from('products').delete().eq('id',box.dataset.pid);if(r.error)throw r.error;await load();renderAdmin()}
-  else if(x==='csave'){
-   const row={tag:V(box,'tag'),title:V(box,'title'),description:V(box,'text'),button_label:V(box,'btn'),button_link:V(box,'link'),sort:+V(box,'sort')||0,active:V(box,'on')};
-   const f=files(box,'file')[0];if(f){toast('Uploading…');row.image=await up(await shrink(f,1600),'campaigns')}
-   const id=box.dataset.cid,r=id==='new'?await sb.from('campaigns').insert(row):await sb.from('campaigns').update(row).eq('id',id);
-   if(r.error)throw r.error;toast('Saved');await load();renderAdmin()}
-  else if(x==='cdel'){if(!confirm('Delete this campaign?'))return;const r=await sb.from('campaigns').delete().eq('id',box.dataset.cid);if(r.error)throw r.error;await load();renderAdmin()}
-  else if(x==='ksave'){
-   const f=files(box,'file')[0];if(!f){toast('Choose a photo first');return}
-   const k=box.dataset.key,r=await sb.from('categories').upsert({key:k,name:Object.fromEntries(CATS)[k],image:await up(await shrink(f,900),'categories'),visible:true});
-   if(r.error)throw r.error;toast('Saved');await load();renderAdmin()}
-  else if(x==='impP'){
-   await loadStarter();if(S.prods.length&&!confirm('The shop already has products. Import the starter products anyway?'))return;
-   const P=STARTER.prods;for(let i=0;i<P.length;i++){toast('Importing '+(i+1)+' of '+P.length+'…');const p=P[i],url=await up(await asBlob(IMGS[+p.img.slice(2)]),'products');
-    const r=await sb.from('products').insert({name:p.n,category:p.c,price:p.p,colours:p.col,sizes:p.sz,stock:p.stock,images:[url],is_new:!!p.nw});if(r.error)throw r.error}
-   toast('Products imported');await load();renderAdmin()}
-  else if(x==='impC'){
-   await loadStarter();const C=STARTER.camps;
-   for(let i=0;i<C.length;i++){const c=C[i];const r=await sb.from('campaigns').insert({tag:c.tag,title:c.title,description:c.text,button_label:c.btn,button_link:c.link,image:c.img?await up(await asBlob(IMGS[+c.img.slice(2)]),'campaigns'):null,active:true,sort:i+1});if(r.error)throw r.error}
-   for(const [k,n] of CATS){const im=STARTER.cimg[k];const r=await sb.from('categories').upsert({key:k,name:n,image:im?await up(await asBlob(IMGS[+im.slice(2)]),'categories'):null,visible:true});if(r.error)throw r.error}
-   toast('Imported');await load();renderAdmin()}
- }catch(err){toast('Error: '+(err.message||err))}
- finally{t.disabled=false}
-});
-who();load();
+load();
 })();
 </script>
 </body>
