@@ -47,6 +47,9 @@ input[type=checkbox]{width:auto;margin-right:6px}
 .th button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--au);color:var(--bk);font-size:14px;line-height:20px}
 .bh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
 .bh img{width:120px;height:150px;object-fit:cover;border:1px solid var(--ln)}
+.ol{margin:10px 0;border-top:1px solid var(--ln)}
+.oi{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.oi img{width:44px;height:56px;object-fit:cover;border:1px solid var(--ln)}
 .badge{font-size:10px;letter-spacing:.06em;border:1px solid var(--au);color:var(--sg);padding:1px 8px;margin-left:6px;vertical-align:middle;font-family:Inter,sans-serif}
 .empty{color:var(--mu);padding:40px 0}
 .login{max-width:380px;margin:12vh auto;padding:24px}
@@ -81,7 +84,7 @@ const AUD=[['men','Men'],['women','Women'],['kids','Kids'],['unisex','Unisex (me
 const KIND=[['clothing','Clothing'],['shoes','Shoes'],['skates','Skates'],['accessories','Accessories']];
 const NAV=[['all','Home'],['new','New arrivals'],...SECT];
 const SEL=(o,v,ph)=>(ph?`<option value="">${ph}</option>`:'')+o.map(([k,n])=>`<option value="${k}" ${v===k?'selected':''}>${n}</option>`).join('');
-let AU=null,ADM=false,tab='men',P=[],CP=[],CK={},q='',B=[];
+let AU=null,ADM=false,tab='men',P=[],CP=[],CK={},q='',B=[],O=[],DF=300,ofil='all',oq='';
 const toast=m=>{const t=$('#to');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)};
 const list=x=>String(x).split(',').map(y=>y.trim()).filter(Boolean);
 const V=(b,k)=>{const e=b.querySelector('[data-k="'+k+'"]');return e?(e.type==='checkbox'?e.checked:e.value):''};
@@ -92,6 +95,8 @@ async function load(){
  const [p,c,k]=await Promise.all([sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('campaigns').select('*').order('sort'),sb.from('categories').select('*')]);
  if(p.error||c.error||k.error)toast('Could not load data. '+((p.error||c.error||k.error).message||''));
  P=p.data||[];CP=c.data||[];CK={};(k.data||[]).forEach(r=>CK[r.key]=r.image);
+ const o=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300);O=o.data||[];
+ const st=await sb.from('settings').select('value').eq('key','delivery').maybeSingle();DF=st.data&&st.data.value&&st.data.value.fee!=null?+st.data.value.fee:300;
 }
 const inTab=(p,t)=>['men','women','kids'].includes(t)?(p.category===t||(p.category==='unisex'&&t!=='kids')):p.kind===t;
 function prodForm(p){
@@ -133,26 +138,45 @@ function campForm(c){
  <div class="acts"><button class="btn" data-x="cup">↑ Earlier</button><button class="btn" data-x="cdown">↓ Later</button></div>
  <div class="acts"><button class="btn pri" data-x="csave">Save</button><button class="btn" data-x="cdel">Delete</button></div></div>`;
 }
+const ST=[['pending','Pending'],['payment_confirmed','Payment confirmed'],['processing','Processing'],['shipped','Shipped'],['delivered','Delivered'],['cancelled','Cancelled']];
+const kes=n=>'KES '+Number(n||0).toLocaleString();
+const orderCard=o=>{
+ const items=(o.items||[]).map(i=>`<div class="oi">${i.image?`<img src="${esc(i.image)}" alt="">`:''}<div><b>${esc(i.name)}</b><br><small class="mu">${esc(i.colour||'')} ${esc(i.size||'')} · ${i.qty} × ${kes(i.price)}</small></div></div>`).join('');
+ const ph=String(o.phone||'').replace(/\D/g,'').replace(/^0/,'254'),sn=(ST.find(s=>s[0]===o.status)||[])[1]||o.status;
+ return `<div class="cd" data-id="${o.id}"><div><b>#${o.id.slice(0,8).toUpperCase()}</b> <span class="badge">${sn}</span><p class="mu" style="margin:2px 0 0">${new Date(o.created_at).toLocaleString()}</p></div>
+ <p style="margin:10px 0 2px"><b>${esc(o.customer_name)}</b></p><p class="mu" style="margin:0"><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="https://wa.me/${ph}" target="_blank" rel="noopener">WhatsApp</a>${o.email?' · '+esc(o.email):''}</p>
+ <p style="margin:8px 0 2px">${esc(o.address)}</p>${o.notes?`<p class="mu" style="margin:0">Note: ${esc(o.notes)}</p>`:''}
+ <div class="ol">${items}</div>
+ <p style="margin:8px 0 0">Subtotal ${kes(o.subtotal)} · Delivery ${kes(o.delivery)}<br><b>Total ${kes(o.total)}</b></p>
+ <label>Status</label><select data-k="st">${ST.map(([k,n])=>`<option value="${k}" ${o.status===k?'selected':''}>${n}</option>`).join('')}</select>
+ <div class="acts"><button class="btn pri" data-x="ostatus">Update status</button></div></div>`};
+function ordersHTML(){
+ const f=O.filter(o=>(ofil==='all'||o.status===ofil)&&(o.id+o.customer_name+o.phone).toLowerCase().includes(oq.toLowerCase()));
+ const chips=[['all','All']].concat(ST).map(([k,n])=>`<button class="btn ${ofil===k?'pri':''}" data-x="ofil" data-v="${k}">${n}${k==='all'?'':' '+O.filter(o=>o.status===k).length}</button>`).join('');
+ return `<div class="bar"><h1>Orders</h1><div class="tools"><input id="oqs" placeholder="Search name, phone or order no." value="${esc(oq)}" style="width:250px"></div></div>
+ <div class="cd" data-id="df" style="margin-bottom:16px"><label>Delivery fee (KES)</label><div class="r2"><input data-k="fee" type="number" min="0" value="${DF}"><button class="btn pri" data-x="dfsave">Save delivery fee</button></div></div>
+ <div class="acts" style="margin:0 0 16px">${chips}</div><div class="pg">${f.map(orderCard).join('')}</div>${f.length?'':'<p class="empty">No orders here yet.</p>'}`;
+}
 function render(){
  const r=$('#root');
  if(!AU){r.innerHTML=`<div class="login"><div class="logo">Style Hub</div><p class="mu">Admin login</p><label>Email</label><input id="le" type="email" autocomplete="username"><label>Password</label><input id="lp" type="password" autocomplete="current-password"><div class="acts"><button class="btn pri" data-x="login">Log in</button></div><p><a href="index.html" class="mu">← Back to shop</a></p></div>`;return}
  if(!ADM){r.innerHTML=`<div class="login"><div class="logo">Style Hub</div><p>This account is not an administrator.</p><div class="acts"><button class="btn" data-x="logout">Log out</button></div></div>`;return}
- const cnt=k=>P.filter(p=>inTab(p,k)).length,nm=Object.fromEntries(SECT);
- const side=`<aside><div class="logo">Style Hub</div>${SECT.map(([k,n])=>`<button class="nv ${tab===k?'on':''}" data-tab="${k}"><span>${n}</span><span>${cnt(k)}</span></button>`).join('')}<div class="sep"></div><button class="nv ${tab==='banner'?'on':''}" data-tab="banner"><span>Homepage banner</span></button><button class="nv ${tab==='cats'?'on':''}" data-tab="cats"><span>Category photos</span></button><div class="sep"></div><a class="nv" href="index.html">View shop</a><button class="nv" data-x="logout">Log out</button></aside>`;
+ const cnt=k=>P.filter(p=>inTab(p,k)).length,nm=Object.fromEntries(SECT),pend=O.filter(o=>o.status==='pending').length;
+ const side=`<aside><div class="logo">Style Hub</div><button class="nv ${tab==='orders'?'on':''}" data-tab="orders"><span>Orders</span><span>${pend}</span></button><div class="sep"></div>${SECT.map(([k,n])=>`<button class="nv ${tab===k?'on':''}" data-tab="${k}"><span>${n}</span><span>${cnt(k)}</span></button>`).join('')}<div class="sep"></div><button class="nv ${tab==='banner'?'on':''}" data-tab="banner"><span>Homepage banner</span></button><button class="nv ${tab==='cats'?'on':''}" data-tab="cats"><span>Category photos</span></button><div class="sep"></div><a class="nv" href="index.html">View shop</a><button class="nv" data-x="logout">Log out</button></aside>`;
  let m='';
  if(nm[tab]){
   const l=P.filter(p=>inTab(p,tab)&&p.name.toLowerCase().includes(q.toLowerCase()));
   m=`<div class="bar"><h1>${nm[tab]} <span class="badge">${cnt(tab)} items</span></h1><div class="tools"><input id="qs" placeholder="Search ${nm[tab]}" value="${esc(q)}" style="width:190px"><button class="btn pri" data-x="pick">+ Upload photos</button></div></div><div class="pg">${batchHTML()}${l.map(prodForm).join('')}</div>${!l.length&&!B.length?`<p class="empty">Nothing in ${nm[tab]} yet. Tap "+ Upload photos", pick as many pictures as you like, then fill in a name and price for each.</p>`:''}`;
- }else if(tab==='banner'){
+ }else if(tab==='orders'){m=ordersHTML();}else if(tab==='banner'){
   m=`<div class="bar"><div><h1>Homepage banner</h1><p class="mu">These photos play at the top of the website in this order and slide into one another.</p></div><div class="tools"><button class="btn pri" data-x="pickb">+ Add banner photos</button></div></div><div class="pg">${CP.map(campForm).join('')}</div>${!CP.length?'<p class="empty">No banner photos yet. Tap "+ Add banner photos" and choose wide photos with the people on the right.</p>':''}`;
  }else{
   m=`<div class="bar"><h1>Category photos</h1></div><div class="pg">${SECT.map(([k,n])=>`<div class="cd" data-key="${k}"><b>${n}</b><div class="ths" style="margin-top:8px">${CK[k]?`<span class="th"><img src="${esc(CK[k])}" alt=""></span>`:'<small class="mu">No photo yet</small>'}</div><label>New photo</label><input data-k="file" type="file" accept="image/*"><div class="acts"><button class="btn pri" data-x="ksave">Upload</button></div></div>`).join('')}</div>`;
  }
- const keep=document.activeElement&&document.activeElement.id==='qs';
+ const ae=document.activeElement&&document.activeElement.id,keep=(ae==='qs'||ae==='oqs')?ae:'';
  r.innerHTML=`<div class="app">${side}<main>${m}</main></div>`;
- if(keep){const e=$('#qs');e.focus();e.setSelectionRange(e.value.length,e.value.length)}
+ if(keep){const e=$('#'+keep);e.focus();e.setSelectionRange(e.value.length,e.value.length)}
 }
-document.addEventListener('input',e=>{if(e.target.id==='qs'){q=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='qs'){q=e.target.value;render()}if(e.target.id==='oqs'){oq=e.target.value;render()}});
 const bset=e=>{const t=e.target,k=t.dataset.b;if(!k)return;const c=t.closest('[data-i]');B[+c.dataset.i][k]=t.type==='checkbox'?t.checked:t.value};
 document.addEventListener('input',bset);document.addEventListener('change',bset);
 $('#pick').addEventListener('change',e=>{
@@ -177,6 +201,9 @@ document.addEventListener('click',async e=>{
  try{
   if(x==='login'){const r=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});if(r.error)toast(r.error.message);else{await who();if(ADM)await load();render()}}
   else if(x==='logout'){await sb.auth.signOut();AU=null;ADM=false;render()}
+  else if(x==='ofil'){ofil=t.dataset.v;render()}
+  else if(x==='ostatus'){const stt=V(box,'st');if(stt==='payment_confirmed'&&!confirm('Confirm that you have received this payment?'))return;const r=await sb.rpc('admin_set_status',{p_id:id,p_status:stt});if(r.error)throw r.error;toast('Status updated');await load();render()}
+  else if(x==='dfsave'){const fee=+V(box,'fee');if(!(fee>=0)){toast('Enter a valid amount');return}const r=await sb.from('settings').upsert({key:'delivery',value:{fee}});if(r.error)throw r.error;toast('Delivery fee saved');await load();render()}
   else if(x==='bclear'){B=[];render()}
   else if(x==='brm'){B.splice(+box.dataset.i,1);render()}
   else if(x==='bapply'){
