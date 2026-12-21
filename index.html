@@ -231,6 +231,9 @@ section.pad{padding:48px 20px 24px}
 footer{padding:52px 20px 108px}
 .fnav button{padding:9px 14px}
 }
+.ck label{display:block;font-size:11px;color:var(--mu);margin:14px 0 5px;text-transform:uppercase;letter-spacing:.06em}
+.ck p{line-height:1.6}
+.ck .tot{margin:20px 0 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -433,7 +436,7 @@ document.addEventListener('click',e=>{
  else if(a==='prev')step(-1);else if(a==='next')step(1);
  else if(a==='admin')renderAdmin();
  else if(a==='account')toast('Customer accounts arrive when Supabase is connected.');
- else if(a==='checkout')toast('Checkout opens once a payment provider is connected.');
+ else if(a==='checkout')renderCheckout();
 });
 document.addEventListener('input',e=>{
  const t=e.target,d=t.dataset;
@@ -457,6 +460,7 @@ renderNav();refresh();auto();
 <script>
 (function(){
 const sb=supabase.createClient('https://yvjnpzbrkduqdafifxjg.supabase.co','sb_publishable_83F_j9pOu6044GhWqQyI9A_E_l9GBpN');
+window.sb=sb;window.loadShop=load;
 window.ready=false;
 let AU=null,ADM=false,atab='prods';
 const V=(b,k)=>{const e=b.querySelector('[data-k="'+k+'"]');return e?(e.type==='checkbox'?e.checked:e.value):''};
@@ -471,10 +475,42 @@ async function load(){
  if(!p.error)S.prods=p.data.map(r=>({id:r.id,n:r.name,c:r.category,kind:r.kind||'clothing',p:+r.price,col:r.colours||[],sz:r.sizes||[],nw:r.is_new,stock:r.stock,imgs:r.images||[],img:(r.images||[])[0]||''}));
  if(!c.error)S.camps=c.data.map(r=>({id:r.id,tag:r.tag||'',title:r.title||'',text:r.description||'',btn:r.button_label||'Shop now',link:r.button_link||'all',img:r.image||'',on:r.active,sort:r.sort||0}));
  if(!k.error){S.cimg={};k.data.forEach(r=>{if(r.image)S.cimg[r.key]=r.image})}
+ try{const st=await sb.from('settings').select('value').eq('key','delivery').maybeSingle();if(st.data&&st.data.value&&st.data.value.fee!=null)S.del=+st.data.value.fee}catch(e){}
  window.ready=true;refresh();
 }
 load();
 })();
+</script>
+<script>
+function renderCheckout(){
+ if(!S.cart.length){toast('Your bag is empty');return}
+ const sub=S.cart.reduce((a,b)=>a+b.q*b.p,0),del=S.del||0;
+ $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Checkout <button data-a="close" aria-label="Close">×</button></h3><button class="link" data-a="cart">← Back to bag</button>
+ <label>Full name *</label><input id="ck_n" autocomplete="name">
+ <label>Phone number *</label><input id="ck_p" type="tel" autocomplete="tel" placeholder="07XX XXX XXX">
+ <label>Email (optional)</label><input id="ck_e" type="email" autocomplete="email">
+ <label>Delivery address *</label><textarea id="ck_a" rows="2" placeholder="Town, estate, street, landmark"></textarea>
+ <label>Delivery instructions</label><textarea id="ck_i" rows="2"></textarea>
+ <div class="tot"><div><span>${cartCount()} item(s)</span><span>${money(sub)}</span></div><div><span>Delivery</span><span>${money(del)}</span></div><div><b>Total</b><b>${money(sub+del)}</b></div></div>
+ <p style="color:var(--mu);font-size:13px">After you place the order we will contact you by phone or WhatsApp to confirm payment (M-Pesa) and delivery. The final total is confirmed when your order is saved.</p>
+ <button class="cta" style="width:100%" id="ck_go">Place order</button></div>`;
+ open('dr');
+}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('#ck_go');if(!t)return;
+ const g=id=>$('#'+id).value.trim(),name=g('ck_n'),phone=g('ck_p'),email=g('ck_e'),addr=g('ck_a'),digits=phone.replace(/\D/g,'');
+ if(!name){toast('Please enter your name');return}
+ if(digits.length<9||digits.length>13){toast('Please enter a valid phone number');return}
+ if(email&&!/^\S+@\S+\.\S+$/.test(email)){toast('That email does not look right');return}
+ if(addr.length<5){toast('Please enter your delivery address');return}
+ t.disabled=true;t.textContent='Placing order…';
+ const r=await sb.rpc('place_order',{p_name:name,p_email:email,p_phone:phone,p_address:addr,p_notes:g('ck_i'),p_items:S.cart.map(c=>({id:c.id,qty:c.q,size:c.sz,colour:c.col}))});
+ if(r.error){t.disabled=false;t.textContent='Place order';toast(r.error.message);window.loadShop&&window.loadShop();return}
+ const ref=String(r.data).slice(0,8).toUpperCase();
+ S.cart=[];save();$('#cc').textContent=0;$('#cc2').textContent=0;
+ $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Order placed <button data-a="close" aria-label="Close">×</button></h3><p>Thank you, ${esc(name)}.</p><p>Your order number is <b>${ref}</b>.</p><p style="color:var(--mu)">We will contact you on ${esc(phone)} to confirm payment and delivery.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/254722499951?text=${encodeURIComponent('Hello Style Hub, I just placed order '+ref+'.')}" target="_blank" rel="noopener">Message us on WhatsApp</a><button class="link" data-a="close" style="margin-top:18px">Continue shopping</button></div>`;
+ window.loadShop&&window.loadShop();
+});
 </script>
 </body>
 </html>
