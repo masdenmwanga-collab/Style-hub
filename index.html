@@ -234,6 +234,9 @@ footer{padding:52px 20px 108px}
 .ck label{display:block;font-size:11px;color:var(--mu);margin:14px 0 5px;text-transform:uppercase;letter-spacing:.06em}
 .ck p{line-height:1.6}
 .ck .tot{margin:20px 0 10px}
+.pi.so:after{content:"";position:absolute;inset:0;background:rgba(8,8,8,.58)}
+.soldtag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;border:1px solid var(--iv);border-radius:30px;padding:7px 20px;font-size:12px;letter-spacing:.32em;background:rgba(8,8,8,.75);color:var(--iv)}
+.heart{z-index:3}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -322,12 +325,12 @@ function seed(){
   P("Canvas High Boots","shoes",4000,["Black"],["38", "39", "40", "41", "42", "43", "44"],0,'i:18'),
   P("Chunky Trainers","shoes",5200,["White"],["36", "37", "38", "39", "40", "41"],1,'i:19')]}}
 const STARTER=seed();
-let S=Object.assign(seed(),{prods:[],camps:[],cimg:{}});
+let S=Object.assign(seed(),{prods:[],camps:[],cimg:{},pay:{deposit_pct:50,till:'',type:'till'}});
 try{const o=JSON.parse(localStorage.getItem(K));if(o){S.cart=o.cart||[];S.wish=o.wish||[]}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify({cart:S.cart,wish:S.wish}))}catch(e){}};
 const money=n=>S.cur+' '+Number(n).toLocaleString();
 const bg=(img,i=0)=>img?`background-image:url(${String(img).startsWith('i:')?IMGS[+img.slice(2)]:img})`:`background-image:linear-gradient(${135+i*25}deg,#232323,#0c0c0c ${55+i*6}%,#1a1a1a)`;
-let SUB='',F='new',Q='',W=false,cur=0,timer,paused=false;
+let MOD='',SUB='',F='new',Q='',W=false,cur=0,timer,paused=false;
 const toast=m=>{const t=$('#to');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
 
 function renderNav(){
@@ -351,14 +354,17 @@ function list(){
  else if(F==='new')l=l.filter(p=>p.nw);
  else if(F==='men'||F==='women'||F==='kids')l=l.filter(p=>p.c===F||(p.c==='unisex'&&F!=='kids'));
  else if(F==='shoes'||F==='skates'||F==='accessories')l=l.filter(p=>p.kind===F);
- if(Q){const q=Q.toLowerCase();l=S.prods.filter(p=>(p.n+' '+p.c+' '+p.kind).toLowerCase().includes(q))}
+ if(Q){const q=Q.toLowerCase();l=S.prods.filter(p=>(p.n+' '+p.c+' '+p.kind+' '+(p.model||'')).toLowerCase().includes(q))}
  return l}
 function renderGrid(){
  const nm=Object.fromEntries(NAV);
  $('#st').textContent=Q?'Results for “'+Q+'”':W?'Wishlist':(F==='new'?'New arrivals':F==='all'?'All products':nm[F]);
  $('#ss').textContent=F==='new'&&!Q&&!W?'The latest additions to the STYLE HUB collection.':'';
  const l=list();
- const card=(p,i)=>`<article class="card"><div class="pi" style="${bg(p.img,i)}">${p.nw?'<span class="lab">NEW</span>':''}<button class="heart ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 6-8 11-8 11z"/></svg></button></div><div class="pb"><h3>${esc(p.n)}</h3><div class="pr">${money(p.p)}</div><div class="meta">${p.col.map(c=>`<span class="sw" title="${esc(c)}" style="background:${esc(c.toLowerCase())}"></span>`).join('')}<span>${esc(p.sz.join(' · '))}</span></div><div class="btns"><button data-q="${p.id}">Quick view</button><button class="pri" data-add="${p.id}" ${p.stock<1?'disabled':''}>${p.stock<1?'Sold out':'Add to bag'}</button></div></div></article>`;
+ const card0=(p,i)=>`<article class="card"><div class="pi ${p.stock<1?'so':''}" style="${bg(p.img,i)}">${p.stock<1?'<span class="soldtag">SOLD</span>':p.nw?'<span class="lab">NEW</span>':''}<button class="heart ${S.wish.includes(p.id)?'on':''}" data-w="${p.id}" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 6-8 11-8 11z"/></svg></button></div><div class="pb"><h3>${esc(p.n)}</h3><div class="pr">${money(p.p)}</div><div class="meta">${p.col.map(c=>`<span class="sw" title="${esc(c)}" style="background:${esc(c.toLowerCase())}"></span>`).join('')}<span>${esc(p.sz.join(' · '))}</span></div><div class="btns"><button data-q="${p.id}">Quick view</button><button class="pri" data-add="${p.id}" ${p.stock<1?'disabled':''}>${p.stock<1?'Sold out':'Add to bag'}</button></div></div></article>`;
+ const gcard=(p,i)=>`<article class="card"><div class="pi ${p.allSold?'so':''}" style="${bg(p.img,i)}">${p.allSold?'<span class="soldtag">SOLD</span>':'<span class="lab">'+p.n2+' STYLES</span>'}</div><div class="pb"><h3>${esc(p.model)}</h3><div class="pr">From ${money(p.min)}</div><div class="meta"><span>${p.n2} styles to choose from</span></div><div class="btns"><button class="pri" data-mod="${esc(p.model)}">View styles</button></div></div></article>`;
+ const card=(p,i)=>p.grp?gcard(p,i):card0(p,i);
+ const groupM=arr=>{const out=[],seen={};for(const p of arr){if(p.model&&!MOD){const k=p.model.toLowerCase();if(seen[k]){const g=seen[k];g.n2++;g.min=Math.min(g.min,p.p);g.allSold=g.allSold&&p.stock<1;continue}const g={...p,grp:true,n2:1,min:p.p,allSold:p.stock<1,orig:p};seen[k]=g;out.push(g)}else out.push(p)}return out.map(x=>x.grp&&x.n2<2?x.orig:x)};
  const inCat=(F==='men'||F==='women'||F==='kids')&&!Q&&!W,inType=(F==='shoes'||F==='skates'||F==='accessories')&&!Q&&!W;
  const KL=[['clothing','Clothing'],['shoes','Shoes'],['skates','Skates'],['accessories','Accessories']],AL=[['men',"Men's"],['women',"Women's"],['kids',"Kids'"],['unisex','Unisex']];
  const sec=inCat?KL:inType?AL:null,gk=inCat?'kind':'c';
@@ -368,10 +374,11 @@ function renderGrid(){
  }
  let L=l;
  if(sec&&SUB){L=l.filter(x=>x[gk]===SUB);$('#st').textContent=nm[F]+' · '+Object.fromEntries(sec)[SUB];$('#ss').innerHTML=`<button class="link" data-sub="">← All ${nm[F]}</button>`}
- $('#grid').innerHTML=!L.length?`<div class="empty">${window.ready===false?'Loading the collection…':'Nothing here yet. Please check back soon.'}</div>`:L.map(card).join('');
+ if(MOD){L=L.filter(x=>(x.model||'').toLowerCase()===MOD.toLowerCase());$('#st').textContent=MOD;$('#ss').innerHTML='<button class="link" data-mod="">← Back</button>'}
+ $('#grid').innerHTML=!L.length?`<div class="empty">${window.ready===false?'Loading the collection…':'Nothing here yet. Please check back soon.'}</div>`:groupM(L).map(card).join('');
 }
 function go(k){
- Q='';W=false;SUB='';close();
+ Q='';W=false;SUB='';MOD='';close();
  if(k==='shopall')k='all';
  if(k==='wish'){W=true}else F=k;
  renderNav();renderGrid();
@@ -407,7 +414,8 @@ function refresh(){renderHero();renderCats();renderGrid();renderCart()}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-a]');if(!t)return;const d=t.dataset;
  if(d.qi!==undefined){const q0=S.prods.find(x=>x.id===qs.id);$('#qm').src=q0.imgs[+d.qi];t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));return}
- if(d.sub!==undefined){SUB=d.sub;renderGrid();$('#shop').scrollIntoView();return}
+ if(d.mod!==undefined){MOD=d.mod;renderGrid();$('#shop').scrollIntoView();return}
+ if(d.sub!==undefined){SUB=d.sub;MOD='';renderGrid();$('#shop').scrollIntoView();return}
  if(d.go!==undefined)return go(d.go);
  if(d.dot!==undefined){cur=+d.dot;step(0);return}
  if(d.w){const i=S.wish.indexOf(d.w);i<0?S.wish.push(d.w):S.wish.splice(i,1);save();return renderGrid()}
@@ -472,43 +480,66 @@ async function who(){const {data}=await sb.auth.getSession();AU=data.session?dat
 async function load(){
  const [p,c,k]=await Promise.all([sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('campaigns').select('*').order('sort'),sb.from('categories').select('*')]);
  if(p.error||c.error||k.error)toast('Could not load the shop. Check your connection.');
- if(!p.error)S.prods=p.data.map(r=>({id:r.id,n:r.name,c:r.category,kind:r.kind||'clothing',p:+r.price,col:r.colours||[],sz:r.sizes||[],nw:r.is_new,stock:r.stock,imgs:r.images||[],img:(r.images||[])[0]||''}));
+ if(!p.error)S.prods=p.data.map(r=>({id:r.id,n:r.name,c:r.category,kind:r.kind||'clothing',model:r.model||'',p:+r.price,col:r.colours||[],sz:r.sizes||[],nw:r.is_new,stock:r.stock,imgs:r.images||[],img:(r.images||[])[0]||''}));
  if(!c.error)S.camps=c.data.map(r=>({id:r.id,tag:r.tag||'',title:r.title||'',text:r.description||'',btn:r.button_label||'Shop now',link:r.button_link||'all',img:r.image||'',on:r.active,sort:r.sort||0}));
  if(!k.error){S.cimg={};k.data.forEach(r=>{if(r.image)S.cimg[r.key]=r.image})}
  try{const st=await sb.from('settings').select('value').eq('key','delivery').maybeSingle();if(st.data&&st.data.value&&st.data.value.fee!=null)S.del=+st.data.value.fee}catch(e){}
+ try{const sp=await sb.from('settings').select('value').eq('key','payment').maybeSingle();if(sp.data&&sp.data.value)S.pay=sp.data.value}catch(e){}
  window.ready=true;refresh();
 }
 load();
 })();
 </script>
 <script>
+let FUL='delivery';
+function ckTotals(){const sub=S.cart.reduce((a,b)=>a+b.q*b.p,0),f=FUL==='pickup'?0:(S.del||0),tot=sub+f,pct=+(S.pay&&S.pay.deposit_pct)||0,dep=FUL==='delivery'?Math.round(tot*pct/100):0;return{sub,f,tot,dep,bal:tot-dep,pct}}
+function ckRefresh(){
+ const t=ckTotals();
+ $('#ck_sum').innerHTML=`<div><span>${cartCount()} item(s)</span><span>${money(t.sub)}</span></div><div><span>Delivery</span><span>${t.f?money(t.f):'None (pickup)'}</span></div><div><b>Total</b><b>${money(t.tot)}</b></div>`+(t.dep?`<div><span>Deposit now (${t.pct}%)</span><span>${money(t.dep)}</span></div><div><span>Balance on delivery</span><span>${money(t.bal)}</span></div>`:'');
+ $('#ck_note').textContent=FUL==='delivery'?(t.dep?`For delivery we ask for a ${t.pct}% deposit now. You pay the balance when your order arrives.`:'You pay when your order arrives.'):'Pay when you collect your order from the shop.';
+ $('#ck_al').textContent=FUL==='delivery'?'Delivery address *':'Address (optional)';
+}
 function renderCheckout(){
  if(!S.cart.length){toast('Your bag is empty');return}
- const sub=S.cart.reduce((a,b)=>a+b.q*b.p,0),del=S.del||0;
+ FUL='delivery';
  $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Checkout <button data-a="close" aria-label="Close">×</button></h3><button class="link" data-a="cart">← Back to bag</button>
+ <label>How would you like to get it?</label><div class="opt"><button class="on" data-ful="delivery">Delivery</button><button data-ful="pickup">Collect from shop</button></div>
  <label>Full name *</label><input id="ck_n" autocomplete="name">
  <label>Phone number *</label><input id="ck_p" type="tel" autocomplete="tel" placeholder="07XX XXX XXX">
  <label>Email (optional)</label><input id="ck_e" type="email" autocomplete="email">
- <label>Delivery address *</label><textarea id="ck_a" rows="2" placeholder="Town, estate, street, landmark"></textarea>
- <label>Delivery instructions</label><textarea id="ck_i" rows="2"></textarea>
- <div class="tot"><div><span>${cartCount()} item(s)</span><span>${money(sub)}</span></div><div><span>Delivery</span><span>${money(del)}</span></div><div><b>Total</b><b>${money(sub+del)}</b></div></div>
- <p style="color:var(--mu);font-size:13px">After you place the order we will contact you by phone or WhatsApp to confirm payment (M-Pesa) and delivery. The final total is confirmed when your order is saved.</p>
+ <label id="ck_al">Delivery address *</label><textarea id="ck_a" rows="2" placeholder="Town, estate, street, landmark"></textarea>
+ <label>Notes</label><textarea id="ck_i" rows="2" placeholder="Anything we should know"></textarea>
+ <div class="tot" id="ck_sum"></div><p id="ck_note" style="color:var(--mu);font-size:13px"></p>
  <button class="cta" style="width:100%" id="ck_go">Place order</button></div>`;
- open('dr');
+ ckRefresh();open('dr');
 }
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-ful]');if(!t)return;
+ FUL=t.dataset.ful;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));ckRefresh();
+});
 document.addEventListener('click',async e=>{
  const t=e.target.closest('#ck_go');if(!t)return;
- const g=id=>$('#'+id).value.trim(),name=g('ck_n'),phone=g('ck_p'),email=g('ck_e'),addr=g('ck_a'),digits=phone.replace(/\D/g,'');
+ const g=id=>$('#'+id).value.trim(),name=g('ck_n'),phone=g('ck_p'),email=g('ck_e'),addr=g('ck_a'),notes=g('ck_i'),digits=phone.replace(/\D/g,'');
  if(!name){toast('Please enter your name');return}
  if(digits.length<9||digits.length>13){toast('Please enter a valid phone number');return}
  if(email&&!/^\S+@\S+\.\S+$/.test(email)){toast('That email does not look right');return}
- if(addr.length<5){toast('Please enter your delivery address');return}
+ if(FUL==='delivery'&&addr.length<5){toast('Please enter your delivery address');return}
  t.disabled=true;t.textContent='Placing order…';
- const r=await sb.rpc('place_order',{p_name:name,p_email:email,p_phone:phone,p_address:addr,p_notes:g('ck_i'),p_items:S.cart.map(c=>({id:c.id,qty:c.q,size:c.sz,colour:c.col}))});
+ const r=await sb.rpc('place_order',{p_name:name,p_email:email,p_phone:phone,p_address:addr,p_notes:notes,p_fulfilment:FUL,p_items:S.cart.map(c=>({id:c.id,qty:c.q,size:c.sz,colour:c.col}))});
  if(r.error){t.disabled=false;t.textContent='Place order';toast(r.error.message);window.loadShop&&window.loadShop();return}
- const ref=String(r.data).slice(0,8).toUpperCase();
+ const d=r.data,ref=String(d.id).slice(0,8).toUpperCase(),pay=S.pay||{},bal=d.total-d.deposit,pct=+pay.deposit_pct||0;
+ const link=new URL('admin',location.href).href+'#order-'+ref;
+ const m=['*NEW ORDER #'+ref+'*','','Name: '+name,'Phone: '+phone,FUL==='delivery'?'Delivery to: '+addr:'Collect from shop'];
+ if(notes)m.push('Notes: '+notes);
+ m.push('','*Items*');
+ (d.items||[]).forEach((i,n)=>m.push((n+1)+'. '+i.name+' ('+[i.colour,i.size].filter(Boolean).join(', ')+') x'+i.qty+' - '+money(i.price*i.qty)));
+ m.push('','Subtotal: '+money(d.subtotal),'Delivery: '+money(d.delivery),'*Total: '+money(d.total)+'*');
+ if(d.deposit>0)m.push('Deposit due ('+pct+'%): '+money(d.deposit),'Balance on delivery: '+money(bal));
+ m.push('','Open order: '+link);
+ const till=pay.till?(pay.type==='paybill'?'Paybill <b>'+esc(pay.till)+'</b> (account: <b>'+ref+'</b>)':'Till <b>'+esc(pay.till)+'</b>'):'';
+ const payHTML=d.deposit>0?`<p style="color:var(--mu)">Please send your deposit of <b style="color:var(--iv)">${money(d.deposit)}</b> ${till?'to '+till:'(we will send you the payment details on WhatsApp)'}. The balance of ${money(bal)} is paid when your order arrives.</p>`:`<p style="color:var(--mu)">You will pay when you ${FUL==='pickup'?'collect your order':'receive your order'}.</p>`;
  S.cart=[];save();$('#cc').textContent=0;$('#cc2').textContent=0;
- $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Order placed <button data-a="close" aria-label="Close">×</button></h3><p>Thank you, ${esc(name)}.</p><p>Your order number is <b>${ref}</b>.</p><p style="color:var(--mu)">We will contact you on ${esc(phone)} to confirm payment and delivery.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/254722499951?text=${encodeURIComponent('Hello Style Hub, I just placed order '+ref+'.')}" target="_blank" rel="noopener">Message us on WhatsApp</a><button class="link" data-a="close" style="margin-top:18px">Continue shopping</button></div>`;
+ $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Almost done <button data-a="close" aria-label="Close">×</button></h3><p>Your order number is <b>${ref}</b>.</p><p><b>Last step:</b> tap the button below, then press <b>Send</b> in WhatsApp so we receive your order.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/254722499951?text=${encodeURIComponent(m.join('\n'))}" target="_blank" rel="noopener">Send order on WhatsApp</a>${payHTML}<button class="link" data-a="close" style="margin-top:18px">Continue shopping</button></div>`;
  window.loadShop&&window.loadShop();
 });
 </script>
