@@ -237,6 +237,10 @@ footer{padding:52px 20px 108px}
 .pi.so:after{content:"";position:absolute;inset:0;background:rgba(8,8,8,.58)}
 .soldtag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;border:1px solid var(--iv);border-radius:30px;padding:7px 20px;font-size:12px;letter-spacing:.32em;background:rgba(8,8,8,.75);color:var(--iv)}
 .heart{z-index:3}
+.ac-o{border-top:1px solid var(--ln);padding:14px 0;font-size:13px;line-height:1.6}
+.prog{height:3px;background:var(--ln);border-radius:3px;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--iv);border-radius:3px}
+.ck h4{margin:26px 0 4px;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--au)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -444,7 +448,7 @@ document.addEventListener('click',e=>{
  else if(a==='close')close();
  else if(a==='prev')step(-1);else if(a==='next')step(1);
  else if(a==='admin')renderAdmin();
- else if(a==='account')toast('Customer accounts arrive when Supabase is connected.');
+ else if(a==='account')renderAccount();
  else if(a==='checkout')renderCheckout();
 });
 document.addEventListener('input',e=>{
@@ -512,7 +516,7 @@ function renderCheckout(){
  <label>Notes</label><textarea id="ck_i" rows="2" placeholder="Anything we should know"></textarea>
  <div class="tot" id="ck_sum"></div><p id="ck_note" style="color:var(--mu);font-size:13px"></p>
  <button class="cta" style="width:100%" id="ck_go">Place order</button></div>`;
- ckRefresh();open('dr');
+ ckRefresh();open('dr');window.ckPrefill&&window.ckPrefill();
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-ful]');if(!t)return;
@@ -545,6 +549,70 @@ document.addEventListener('click',async e=>{
  window.loadShop&&window.loadShop();
  setTimeout(()=>{location.href=wa},1200);
 });
+</script>
+<script>
+(function(){
+let AM='login';
+const SL={pending:'Order received',payment_confirmed:'Payment confirmed',processing:'Being prepared',shipped:'On the way',delivered:'Delivered',cancelled:'Cancelled'},SO=['pending','payment_confirmed','processing','shipped','delivered'];
+const REC=location.hash.includes('type=recovery'),HOME=location.origin+location.pathname;
+const drawer=h=>{window.dlock=true;$('#dr').innerHTML=h;open('dr')};
+const hd=t=>`<h3 class="serif">${t} <button data-a="close" aria-label="Close">×</button></h3>`;
+const authHTML=()=>`<div class="ck">${hd(AM==='register'?'Create account':AM==='forgot'?'Reset password':'Sign in')}
+${AM==='register'?'<label>Full name</label><input id="ac_n" autocomplete="name">':''}
+<label>Email</label><input id="ac_e" type="email" autocomplete="email">
+${AM==='forgot'?'':'<label>Password</label><input id="ac_p" type="password" autocomplete="'+(AM==='register'?'new-password':'current-password')+'">'}
+<button class="cta" style="width:100%;margin-top:20px" data-ac="${AM}">${AM==='register'?'Create account':AM==='forgot'?'Send reset link':'Sign in'}</button>
+<p style="margin-top:18px">${AM==='login'?'<button class="link" data-am="register">Create an account</button> &nbsp; <button class="link" data-am="forgot">Forgot password?</button>':'<button class="link" data-am="login">← Back to sign in</button>'}</p></div>`;
+const ordHTML=o=>{const i=SO.indexOf(o.status),items=(o.items||[]).map(x=>esc(x.name)+' ×'+x.qty).join(', ');
+ return `<div class="ac-o"><b>#${o.id.slice(0,8).toUpperCase()}</b> · ${new Date(o.created_at).toLocaleDateString()}<div style="color:var(--mu)">${items}</div><div>${money(o.total)} · <b>${SL[o.status]||o.status}</b></div>${o.status==='cancelled'?'':`<div class="prog"><i style="width:${(i+1)/5*100}%"></i></div>`}${+o.deposit_due&&!o.deposit_paid&&!o.paid_in_full&&o.status!=='cancelled'?`<div style="color:var(--mu)">Deposit due: ${money(o.deposit_due)}</div>`:''}</div>`};
+window.renderAccount=async function(){
+ window.dlock=true;open('dr');
+ const {data}=await sb.auth.getSession(),u=data.session&&data.session.user;
+ if(!u){drawer(authHTML());return}
+ $('#dr').innerHTML='<div class="ck"><p style="color:var(--mu)">Loading…</p></div>';
+ const r=await sb.from('orders').select('*').eq('user_id',u.id).order('created_at',{ascending:false}).limit(20),nm=(u.user_metadata||{}).full_name||'';
+ drawer(`<div class="ck">${hd('My account')}<p>${nm?'<b>'+esc(nm)+'</b><br>':''}<span style="color:var(--mu)">${esc(u.email)}</span></p><h4>My orders</h4>${r.data&&r.data.length?r.data.map(ordHTML).join(''):'<p style="color:var(--mu)">No orders yet. Orders you place while signed in appear here so you can track them.</p>'}<button class="link" data-ac="logout" style="margin-top:22px">Sign out</button></div>`);
+};
+function renderNewPw(){drawer(`<div class="ck">${hd('New password')}<label>New password</label><input id="ac_p" type="password" autocomplete="new-password"><button class="cta" style="width:100%;margin-top:20px" data-ac="newpw">Save password</button></div>`)}
+window.ckPrefill=async()=>{
+ const {data}=await sb.auth.getSession(),u=data.session&&data.session.user;if(!u)return;
+ const set=(id,v)=>{const e=$('#'+id);if(e&&v&&!e.value)e.value=v};
+ set('ck_e',u.email);set('ck_n',(u.user_metadata||{}).full_name);
+ const r=await sb.from('orders').select('phone,address,fulfilment').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1);
+ if(r.data&&r.data[0]){set('ck_p',r.data[0].phone);if(r.data[0].fulfilment==='delivery')set('ck_a',r.data[0].address)}
+};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-am],[data-ac]');if(!t)return;
+ if(t.dataset.am){AM=t.dataset.am;drawer(authHTML());return}
+ const k=t.dataset.ac,v=id=>{const x=$('#'+id);return x?x.value.trim():''};
+ t.disabled=true;
+ try{
+  if(k==='logout'){await sb.auth.signOut();toast('Signed out');renderAccount();return}
+  if(k==='login'){const r=await sb.auth.signInWithPassword({email:v('ac_e'),password:$('#ac_p').value});if(r.error){toast(r.error.message);return}toast('Welcome back');renderAccount();return}
+  if(k==='register'){
+   const n=v('ac_n'),em=v('ac_e'),pw=$('#ac_p').value;
+   if(!n){toast('Please enter your name');return}
+   if(!/^\S+@\S+\.\S+$/.test(em)){toast('Please enter a valid email');return}
+   if(pw.length<8){toast('Use a password of at least 8 characters');return}
+   const r=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:n},emailRedirectTo:HOME}});
+   if(r.error){toast(r.error.message);return}
+   if(r.data.session){toast('Account created');renderAccount()}
+   else drawer(`<div class="ck">${hd('Check your email')}<p>We sent a confirmation link to <b>${esc(em)}</b>. Tap it, then sign in.</p></div>`);
+   return}
+  if(k==='forgot'){
+   const em=v('ac_e');if(!/^\S+@\S+\.\S+$/.test(em)){toast('Please enter your email');return}
+   const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:HOME});if(r.error){toast(r.error.message);return}
+   drawer(`<div class="ck">${hd('Check your email')}<p>If an account exists for <b>${esc(em)}</b>, a reset link is on its way.</p></div>`);return}
+  if(k==='newpw'){
+   const pw=$('#ac_p').value;if(pw.length<8){toast('Use a password of at least 8 characters');return}
+   const r=await sb.auth.updateUser({password:pw});if(r.error){toast(r.error.message);return}
+   toast('Password updated');renderAccount();return}
+ }catch(err){toast('Error: '+(err.message||err))}
+ finally{t.disabled=false}
+});
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')renderNewPw()});
+if(REC)setTimeout(renderNewPw,1000);
+})();
 </script>
 </body>
 </html>
