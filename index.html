@@ -385,11 +385,12 @@ function go(k){
  if(k==='all'&&!W&&event&&event.target.closest('nav,.bn,.mm')&&event.target.textContent.trim()==='Home'){scrollTo({top:0});return}
  $('#shop').scrollIntoView();
 }
-function close(){['ov','dr','qv','mm','sr'].forEach(i=>$('#'+i).classList.remove('on'))}
+function close(){window.dlock=false;['ov','dr','qv','mm','sr'].forEach(i=>$('#'+i).classList.remove('on'))}
 function open(i){$('#ov').classList.add('on');$('#'+i).classList.add('on')}
 function cartCount(){return S.cart.reduce((a,b)=>a+b.q,0)}
 function renderCart(){
  const n=cartCount();$('#cc').textContent=n;$('#cc2').textContent=n;
+ if(window.dlock){save();return}
  const sub=S.cart.reduce((a,b)=>a+b.q*b.p,0),del=sub?S.del:0;
  $('#dr').innerHTML=`<h3 class="serif">Your bag <button data-a="close" aria-label="Close">×</button></h3>`+(S.cart.length?S.cart.map((c,i)=>`<div class="row"><div class="th" style="${bg(c.img)}"></div><div class="i"><div>${esc(c.n)}</div><div class="meta">${esc(c.col)} · ${esc(c.sz)} · ${money(c.p)}</div><div class="q"><button data-qty="${i}:-1" aria-label="Less">−</button><span>${c.q}</span><button data-qty="${i}:1" aria-label="More">+</button></div> <button class="link" data-rm="${i}" style="margin-left:8px">Remove</button></div></div>`).join('')+`<div class="tot"><div><span>Subtotal</span><span>${money(sub)}</span></div><div><span>Delivery</span><span>${money(del)}</span></div><div><b>Total</b><b>${money(sub+del)}</b></div><button class="cta" data-a="checkout">Proceed to checkout</button><button class="link" data-a="close" style="margin-top:12px">Continue shopping</button></div>`:`<p style="color:var(--mu)">Your bag is empty. Add something from the collection.</p><button class="link" data-a="close">Continue shopping</button>`);
  save();
@@ -437,7 +438,7 @@ document.addEventListener('click',e=>{
   return f?ro(f,fin):fin('');
  }
  const a=d.a;
- if(a==='cart'){renderCart();open('dr')}
+ if(a==='cart'){window.dlock=false;renderCart();open('dr')}
  else if(a==='menu')open('mm');
  else if(a==='search'){open('sr');$('#si').focus()}
  else if(a==='close')close();
@@ -501,7 +502,7 @@ function ckRefresh(){
 }
 function renderCheckout(){
  if(!S.cart.length){toast('Your bag is empty');return}
- FUL='delivery';
+ window.dlock=true;FUL='delivery';
  $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Checkout <button data-a="close" aria-label="Close">×</button></h3><button class="link" data-a="cart">← Back to bag</button>
  <label>How would you like to get it?</label><div class="opt"><button class="on" data-ful="delivery">Delivery</button><button data-ful="pickup">Collect from shop</button></div>
  <label>Full name *</label><input id="ck_n" autocomplete="name">
@@ -538,9 +539,11 @@ document.addEventListener('click',async e=>{
  m.push('','Open order: '+link);
  const till=pay.till?(pay.type==='paybill'?'Paybill <b>'+esc(pay.till)+'</b> (account: <b>'+ref+'</b>)':'Till <b>'+esc(pay.till)+'</b>'):'';
  const payHTML=d.deposit>0?`<p style="color:var(--mu)">Please send your deposit of <b style="color:var(--iv)">${money(d.deposit)}</b> ${till?'to '+till:'(we will send you the payment details on WhatsApp)'}. The balance of ${money(bal)} is paid when your order arrives.</p>`:`<p style="color:var(--mu)">You will pay when you ${FUL==='pickup'?'collect your order':'receive your order'}.</p>`;
- S.cart=[];save();$('#cc').textContent=0;$('#cc2').textContent=0;
- $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Almost done <button data-a="close" aria-label="Close">×</button></h3><p>Your order number is <b>${ref}</b>.</p><p><b>Last step:</b> tap the button below, then press <b>Send</b> in WhatsApp so we receive your order.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/254722499951?text=${encodeURIComponent(m.join('\n'))}" target="_blank" rel="noopener">Send order on WhatsApp</a>${payHTML}<button class="link" data-a="close" style="margin-top:18px">Continue shopping</button></div>`;
+ const wa='https://wa.me/254722499951?text='+encodeURIComponent(m.join('\n'));
+ S.cart=[];save();$('#cc').textContent=0;$('#cc2').textContent=0;window.dlock=true;
+ $('#dr').innerHTML=`<div class="ck"><h3 class="serif">Almost done <button data-a="close" aria-label="Close">×</button></h3><p>Your order number is <b>${ref}</b>.</p><p><b>Last step:</b> tap the button below, then press <b>Send</b> in WhatsApp so we receive your order.</p><a class="cta" style="display:block;text-align:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Send order on WhatsApp</a>${payHTML}<button class="link" data-a="close" style="margin-top:18px">Continue shopping</button></div>`;
  window.loadShop&&window.loadShop();
+ setTimeout(()=>{location.href=wa},1200);
 });
 </script>
 </body>
